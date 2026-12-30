@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-theme="ocean">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,7 +9,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
-    :root {
+    :root,
+    [data-theme="ocean"] {
       --bg: #0f172a;
       --panel: #111827;
       --card: #1e293b;
@@ -21,8 +22,74 @@
       --success: #22c55e;
       --danger: #ef4444;
       --warning: #f59e0b;
+      --overlay-bg: rgba(2, 6, 23, .65);
+      --topbar-bg: rgba(15, 23, 42, .92);
+      --chart-bar: #38bdf8;
+      --chart-d1: #0284c7;
+      --chart-d2: #f59e0b;
       --sidebar-w: 270px;
     }
+
+    [data-theme="emerald"] {
+      --bg: #071310;
+      --panel: #0b1c18;
+      --card: #122923;
+      --border: #1f473d;
+      --text: #ecfdf5;
+      --muted: #86efac;
+      --primary: #34d399;
+      --primary-dark: #059669;
+      --success: #4ade80;
+      --danger: #f87171;
+      --warning: #fbbf24;
+      --overlay-bg: rgba(3, 12, 9, .72);
+      --topbar-bg: rgba(7, 19, 16, .92);
+      --chart-bar: #34d399;
+      --chart-d1: #059669;
+      --chart-d2: #fbbf24;
+      --sidebar-w: 270px;
+    }
+
+    [data-theme="amber"] {
+      --bg: #14100d;
+      --panel: #1c1612;
+      --card: #261e18;
+      --border: #44352a;
+      --text: #fff7ed;
+      --muted: #d6b89c;
+      --primary: #fb923c;
+      --primary-dark: #ea580c;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #facc15;
+      --overlay-bg: rgba(15, 10, 6, .72);
+      --topbar-bg: rgba(20, 16, 13, .92);
+      --chart-bar: #fb923c;
+      --chart-d1: #ea580c;
+      --chart-d2: #38bdf8;
+      --sidebar-w: 270px;
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --panel: #ffffff;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --overlay-bg: rgba(15, 23, 42, .35);
+      --topbar-bg: rgba(241, 245, 249, .94);
+      --chart-bar: #0284c7;
+      --chart-d1: #0f172a;
+      --chart-d2: #d97706;
+      --sidebar-w: 270px;
+    }
+
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -110,7 +177,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, .65);
+      background: var(--overlay-bg);
       z-index: 990;
     }
     .sidebar-overlay.is-open {
@@ -130,7 +197,7 @@
       position: sticky;
       top: 0;
       z-index: 500;
-      background: rgba(15, 23, 42, .92);
+      background: var(--topbar-bg);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
       padding: 12px 18px;
@@ -153,6 +220,15 @@
       place-items: center;
     }
     .hamburger-btn:hover { border-color: var(--primary); }
+    .theme-select {
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: .85rem;
+      cursor: pointer;
+    }
     .status-pill {
       padding: 5px 10px;
       border-radius: 999px;
@@ -274,6 +350,12 @@
           </div>
         </div>
         <div class="row">
+          <select id="themeSelect" class="theme-select" aria-label="انتخاب تم" onchange="applyTheme(this.value)">
+            <option value="ocean">تم: آبی صنعتی</option>
+            <option value="emerald">تم: زمردی مهندسی</option>
+            <option value="amber">تم: مسی کارگاهی</option>
+            <option value="light">تم: روشن اداری</option>
+          </select>
           <span id="cloudStatus" class="status-pill status-offline">آفلاین (محلی)</span>
           <button type="button" class="btn btn-success" onclick="exportExcel()">خروجی اکسل</button>
         </div>
@@ -391,7 +473,7 @@
           <div class="card">
             <h3>اتصال به Firebase Firestore (کالکشن staff_system)</h3>
             <div class="field">
-              <label>تنظیمات firebaseConfig (JSON استاندارد)</label>
+              <label>تنظیمات firebaseConfig (JSON استاندارد یا خروجی Firebase)</label>
               <textarea id="firebaseConfigInput" rows="7" placeholder='{"apiKey":"...","authDomain":"...","projectId":"amc-qc","storageBucket":"...","messagingSenderId":"...","appId":"..."}'></textarea>
             </div>
             <div class="row">
@@ -408,12 +490,25 @@
   <div id="toast" class="toast hidden"></div>
 
   <script>
+    const THEMES = ['ocean', 'emerald', 'amber', 'light'];
+
     const KEYS = {
       users: 'qc_users_v2',
       logged: 'qc_logged_v2',
       personnel: 'qc_personnel_v2',
       weights: 'qc_weights_v2',
-      fbConfig: 'qc_fb_config_v2'
+      fbConfig: 'qc_fb_config_v2',
+      theme: 'qc_theme_v1'
+    };
+
+    const EMBEDDED_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBgkfQeWzH4xF0AIs89sA-6ZhAXmg2RCxM",
+      authDomain: "amc-qc.firebaseapp.com",
+      projectId: "amc-qc",
+      storageBucket: "amc-qc.firebasestorage.app",
+      messagingSenderId: "998599036068",
+      appId: "1:998599036068:web:16223d7e9170bc3e9faa31",
+      measurementId: "G-6ECG1HXRC7"
     };
 
     const DEFAULT_USERS = [
@@ -427,6 +522,7 @@
     let personnel = loadJSON(KEYS.personnel, []);
     let weights = loadJSON(KEYS.weights, DEFAULT_WEIGHTS);
     let db = null;
+    let fbApp = null;
     let unitChartInstance = null;
     let genderChartInstance = null;
 
@@ -451,6 +547,15 @@
       el.classList.remove('hidden');
       clearTimeout(window.__toastTimer);
       window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function applyTheme(themeName, persist = true) {
+      const safeTheme = THEMES.includes(themeName) ? themeName : 'ocean';
+      document.documentElement.setAttribute('data-theme', safeTheme);
+      const select = document.getElementById('themeSelect');
+      if (select) select.value = safeTheme;
+      if (persist) localStorage.setItem(KEYS.theme, safeTheme);
+      if (currentUser) renderCharts(visiblePersonnel());
     }
 
     /* Sidebar toggle (fixed RTL open/close) */
@@ -497,6 +602,7 @@
     }
 
     function bootApp() {
+      applyTheme(localStorage.getItem(KEYS.theme) || 'ocean', false);
       document.getElementById('loginView').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
       document.getElementById('currentUserLabel').textContent = currentUser.username;
@@ -504,11 +610,18 @@
       document.getElementById('wPrimary').value = weights.primary;
       document.getElementById('wSecondary').value = weights.secondary;
       document.getElementById('wEval').value = weights.evalWeight;
+
       const savedCfg = localStorage.getItem(KEYS.fbConfig);
+      let activeCfg = EMBEDDED_FIREBASE_CONFIG;
       if (savedCfg) {
-        document.getElementById('firebaseConfigInput').value = savedCfg;
-        initFirebase(JSON.parse(savedCfg), false);
+        try {
+          activeCfg = normalizeConfigInput(savedCfg);
+        } catch {
+          activeCfg = EMBEDDED_FIREBASE_CONFIG;
+        }
       }
+      document.getElementById('firebaseConfigInput').value = JSON.stringify(activeCfg, null, 2);
+      initFirebase(activeCfg, false);
       renderAll();
     }
 
@@ -670,56 +783,127 @@
       const maleCount = rows.filter(r => r.gender === 'مرد').length;
       const femaleCount = rows.filter(r => r.gender === 'زن').length;
 
+      const styles = getComputedStyle(document.documentElement);
+      const barColor = styles.getPropertyValue('--chart-bar').trim() || '#38bdf8';
+      const d1 = styles.getPropertyValue('--chart-d1').trim() || '#0284c7';
+      const d2 = styles.getPropertyValue('--chart-d2').trim() || '#f59e0b';
+
       unitChartInstance?.destroy();
       genderChartInstance?.destroy();
 
       unitChartInstance = new Chart(document.getElementById('unitChart'), {
         type: 'bar',
-        data: { labels: units, datasets: [{ label: 'تعداد', data: unitCounts, backgroundColor: '#38bdf8' }] }
+        data: { labels: units, datasets: [{ label: 'تعداد', data: unitCounts, backgroundColor: barColor }] }
       });
       genderChartInstance = new Chart(document.getElementById('genderChart'), {
         type: 'doughnut',
-        data: { labels: ['مرد', 'زن'], datasets: [{ data: [maleCount, femaleCount], backgroundColor: ['#0284c7', '#f59e0b'] }] }
+        data: { labels: ['مرد', 'زن'], datasets: [{ data: [maleCount, femaleCount], backgroundColor: [d1, d2] }] }
       });
     }
 
     /* Firebase Firestore */
-    function initFirebase(cfg, notify = true) {
-      if (!firebase.apps.length) firebase.initializeApp(cfg);
-      db = firebase.firestore();
+    function setCloudBadge(online, label) {
       const status = document.getElementById('cloudStatus');
-      status.textContent = 'آنلاین (Firestore)';
-      status.className = 'status-pill status-online';
+      status.textContent = label || (online ? 'آنلاین (Firestore)' : 'آفلاین (محلی)');
+      status.className = 'status-pill ' + (online ? 'status-online' : 'status-offline');
+    }
 
-      const col = db.collection('staff_system');
-      col.doc('personnel_data').onSnapshot(doc => {
-        if (doc.exists && Array.isArray(doc.data().items)) {
-          personnel = doc.data().items;
-          saveLocal();
-          renderAll();
+    function normalizeConfigInput(raw) {
+      let text = String(raw || '').trim();
+      const firstBrace = text.indexOf('{');
+      const lastBrace = text.lastIndexOf('}');
+      if (firstBrace !== -1 && lastBrace !== -1) {
+        text = text.slice(firstBrace, lastBrace + 1);
+      }
+      text = text
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .replace(/^\s*\/\/.*$/gm, '')
+        .replace(/,\s*([}\]])/g, '$1');
+      try {
+        return JSON.parse(text);
+      } catch {
+        const jsonLike = text
+          .replace(/([{,]\s*)([A-Za-z0-9_-]+)\s*:/g, '$1"$2":')
+          .replace(/'([^'\\]*(\\.[^'\\]*)*)'/g, '"$1"')
+          .replace(/,\s*([}\]])/g, '$1');
+        return JSON.parse(jsonLike);
+      }
+    }
+
+    function initFirebase(cfg, notify = true) {
+      try {
+        if (!cfg || !cfg.projectId || !cfg.apiKey) {
+          throw new Error('apiKey یا projectId در تنظیمات نیست.');
         }
-      });
-      col.doc('weights_data').onSnapshot(doc => {
-        if (doc.exists) {
-          weights = { ...DEFAULT_WEIGHTS, ...doc.data() };
-          saveLocal();
-          renderAll();
-        }
-      });
-      col.doc('users_data').onSnapshot(doc => {
-        if (doc.exists && Array.isArray(doc.data().items) && doc.data().items.length) {
-          users = doc.data().items;
-          saveLocal();
-          renderUsers();
-        }
-      });
-      if (notify) showToast('اتصال آنلاین برقرار شد.');
+        const appName = 'qc_personal_' + cfg.projectId;
+        fbApp = firebase.apps.find(a => a.name === appName) || firebase.initializeApp(cfg, appName);
+        db = fbApp.firestore();
+
+        const col = db.collection('staff_system');
+        let connectedOnce = false;
+
+        col.doc('personnel_data').onSnapshot(
+          doc => {
+            if (!connectedOnce) {
+              connectedOnce = true;
+              setCloudBadge(true, 'آنلاین (Firestore)');
+            }
+            if (doc.exists && Array.isArray(doc.data().items)) {
+              personnel = doc.data().items;
+              saveLocal();
+              renderAll();
+            }
+          },
+          err => {
+            console.error('Firestore personnel snapshot error:', err);
+            setCloudBadge(false, 'خطای دسترسی / Rules');
+            if (notify) showToast('خطای Firestore: ' + (err.code || err.message));
+          }
+        );
+
+        col.doc('weights_data').onSnapshot(
+          doc => {
+            if (doc.exists) {
+              weights = { ...DEFAULT_WEIGHTS, ...doc.data() };
+              saveLocal();
+              renderAll();
+            }
+          },
+          err => console.error('Firestore weights snapshot error:', err)
+        );
+
+        col.doc('users_data').onSnapshot(
+          doc => {
+            if (doc.exists && Array.isArray(doc.data().items) && doc.data().items.length) {
+              users = doc.data().items;
+              saveLocal();
+              renderUsers();
+            }
+          },
+          err => console.error('Firestore users snapshot error:', err)
+        );
+
+        col.doc('_ping').set({ pingAt: Date.now() }, { merge: true })
+          .then(() => {
+            setCloudBadge(true, 'آنلاین (Firestore)');
+            if (notify) showToast('اتصال آنلاین برقرار شد.');
+          })
+          .catch(err => {
+            console.error('Firestore ping error:', err);
+            setCloudBadge(false, 'خطای اتصال / Rules');
+            if (notify) showToast('اتصال نشد: ' + (err.code || err.message));
+          });
+      } catch (err) {
+        console.error('initFirebase error:', err);
+        setCloudBadge(false, 'خطای تنظیمات');
+        if (notify) showToast('خطا در اتصال: ' + err.message);
+      }
     }
 
     function saveAndConnectFirebase() {
       try {
-        const raw = document.getElementById('firebaseConfigInput').value.trim();
-        const cfg = JSON.parse(raw);
+        const raw = document.getElementById('firebaseConfigInput').value;
+        const cfg = normalizeConfigInput(raw);
         localStorage.setItem(KEYS.fbConfig, JSON.stringify(cfg));
         initFirebase(cfg, true);
       } catch {
@@ -729,19 +913,24 @@
 
     async function pushAllToCloud() {
       if (!db) return showToast('ابتدا اتصال Firebase را ذخیره کنید.');
-      const col = db.collection('staff_system');
-      await col.doc('personnel_data').set({ items: personnel, updatedAt: Date.now() });
-      await col.doc('weights_data').set({ ...weights, updatedAt: Date.now() });
-      await col.doc('users_data').set({ items: users, updatedAt: Date.now() });
-      showToast('همه داده‌ها به ابر ارسال شدند.');
+      try {
+        const col = db.collection('staff_system');
+        await col.doc('personnel_data').set({ items: personnel, updatedAt: Date.now() });
+        await col.doc('weights_data').set({ ...weights, updatedAt: Date.now() });
+        await col.doc('users_data').set({ items: users, updatedAt: Date.now() });
+        setCloudBadge(true, 'آنلاین (همگام شد)');
+        showToast('همه داده‌ها به ابر ارسال شدند.');
+      } catch (err) {
+        console.error('pushAllToCloud error:', err);
+        setCloudBadge(false, 'خطای ارسال');
+        showToast('ارسال ناموفق: ' + (err.code || err.message));
+      }
     }
 
     function clearFirebaseConfig() {
       localStorage.removeItem(KEYS.fbConfig);
       db = null;
-      const status = document.getElementById('cloudStatus');
-      status.textContent = 'آفلاین (محلی)';
-      status.className = 'status-pill status-offline';
+      setCloudBadge(false, 'آفلاین (محلی)');
       showToast('تنظیمات ابری پاک شد.');
     }
 
@@ -761,6 +950,7 @@
       XLSX.writeFile(wb, 'qc-personnel.xlsx');
     }
 
+    applyTheme(localStorage.getItem(KEYS.theme) || 'ocean', false);
     if (currentUser) bootApp();
   </script>
 </body>
