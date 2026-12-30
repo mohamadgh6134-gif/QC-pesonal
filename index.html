@@ -3,584 +3,765 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سامانه جامع مدیریت نیروهای صف (کیفیت، تولید، انبار و تعمیرات)</title>
-  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <title>سامانه مدیریت نیروهای صف | QC-Personal</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
   <style>
     :root {
-      --bg-body: #eef2f7; --bg-card: rgba(255, 255, 255, 0.94); --bg-sidebar: linear-gradient(180deg, #0b132b 0%, #162447 100%);
-      --text-main: #0f172a; --text-muted: #5b6b82; --text-sidebar: #cbd5e1; --primary: #1d4ed8; --primary-hover: #1e40af;
-      --primary-light: #e0ecff; --accent: #0284c7; --border: #dce4ef; --success: #059669; --success-bg: #d1fae5;
-      --warning: #d97706; --warning-bg: #fef3c7; --danger: #dc2626; --danger-bg: #fee2e2; --pink: #db2777; --pink-bg: #fce7f3;
-      --shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.12); --radius: 16px;
+      --bg: #0f172a;
+      --panel: #111827;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --sidebar-w: 270px;
     }
-    [data-theme="dark"] {
-      --bg-body: #070d19; --bg-card: rgba(17, 27, 46, 0.95); --bg-sidebar: linear-gradient(180deg, #040811 0%, #0d172a 100%);
-      --text-main: #f1f5f9; --text-muted: #94a3b8; --text-sidebar: #94a3b8; --primary: #38bdf8; --primary-hover: #0ea5e9;
-      --primary-light: rgba(56, 189, 248, 0.14); --border: #23334e; --success: #34d399; --success-bg: rgba(16, 185, 129, 0.18);
-      --warning: #fbbf24; --warning-bg: rgba(245, 158, 11, 0.18); --danger: #fb7185; --danger-bg: rgba(244, 63, 94, 0.18);
-      --pink: #f472b6; --pink-bg: rgba(244, 114, 182, 0.18); --shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Tahoma, "Vazirmatn", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
     }
-    [data-theme="emerald"] {
-      --bg-body: #e8f5f0; --bg-card: rgba(255, 255, 255, 0.95); --bg-sidebar: linear-gradient(180deg, #043927 0%, #0a5c44 100%);
-      --text-main: #05382b; --text-muted: #476c61; --text-sidebar: #b7f0dc; --primary: #0f766e; --primary-hover: #0d5e58;
-      --primary-light: #ccfbf1; --border: #bfe5d7; --success: #059669; --success-bg: #d1fae5; --warning: #d97706; --warning-bg: #fef3c7;
-      --danger: #dc2626; --danger-bg: #fee2e2; --pink: #db2777; --pink-bg: #fce7f3;
+    button, input, select, textarea {
+      font-family: inherit;
     }
-    [data-theme="royal"] {
-      --bg-body: #f5f2f0; --bg-card: rgba(255, 255, 255, 0.96); --bg-sidebar: linear-gradient(180deg, #1e1b2e 0%, #3b2d4d 100%);
-      --text-main: #1e1b2e; --text-muted: #675d75; --text-sidebar: #e2d9f3; --primary: #9a3412; --primary-hover: #7c2d12;
-      --primary-light: #ffedd5; --border: #e5ddd6; --success: #15803d; --success-bg: #dcfce7; --warning: #b45309; --warning-bg: #fef3c7;
-      --danger: #b91c1c; --danger-bg: #fee2e2; --pink: #be185d; --pink-bg: #fce7f3;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Vazirmatn', sans-serif; }
-    body { background: var(--bg-body); color: var(--text-main); min-height: 100vh; transition: background 0.35s, color 0.35s; }
-    .login-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: radial-gradient(circle at 15% 15%, #1d4ed8 0%, #0b132b 45%, #040811 100%); }
-    .login-card { width: 100%; max-width: 440px; padding: 42px 32px; border-radius: 24px; background: rgba(255, 255, 255, 0.09); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.18); color: #fff; text-align: center; }
-    .login-logo { width: 74px; height: 74px; margin: 0 auto 18px; border-radius: 22px; background: linear-gradient(135deg, #2563eb, #06b6d4); display: flex; align-items: center; justify-content: center; font-size: 31px; }
-    .login-card h1 { font-size: 1.42rem; font-weight: 800; margin-bottom: 6px; }
-    .login-card p { font-size: 0.88rem; color: #cbd5e1; margin-bottom: 28px; }
-    .login-field { text-align: right; margin-bottom: 16px; }
-    .login-field label { display: block; font-size: 0.82rem; color: #e2e8f0; margin-bottom: 6px; }
-    .login-field input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.22); background: rgba(11, 19, 43, 0.65); color: #fff; font-size: 0.95rem; outline: none; }
-    .login-btn { width: 100%; padding: 13px; border: none; border-radius: 12px; background: linear-gradient(135deg, #2563eb, #06b6d4); color: #fff; font-size: 0.96rem; font-weight: 700; cursor: pointer; margin-top: 8px; }
-    .login-error { color: #fca5a5; font-size: 0.84rem; margin-top: 12px; display: none; }
-
-    .app-layout { display: none; min-height: 100vh; }
-    .sidebar { width: 272px; background: var(--bg-sidebar); color: var(--text-sidebar); display: flex; flex-direction: column; padding: 22px 16px; position: fixed; top: 0; right: 0; bottom: 0; z-index: 100; transition: 0.3s; }
-    .brand { display: flex; align-items: center; gap: 12px; padding-bottom: 18px; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.12); }
-    .brand-icon { width: 44px; height: 44px; border-radius: 13px; background: rgba(255,255,255,0.16); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 20px; }
-    .brand h2 { font-size: 1.02rem; color: #fff; }
-    .brand span { font-size: 0.74rem; opacity: 0.8; }
-    .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 11px; cursor: pointer; margin-bottom: 6px; font-size: 0.9rem; color: var(--text-sidebar); }
-    .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.16); color: #fff; font-weight: 700; }
-    .sidebar-footer { margin-top: auto; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.12); }
-    .theme-switcher { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
-    .theme-dot { height: 30px; border-radius: 9px; cursor: pointer; border: 2px solid transparent; font-size: 0.7rem; font-weight: 700; color: #fff; display: flex; align-items: center; justify-content: center; }
-    .theme-dot.active { border-color: #fff; }
-
-    .main-content { margin-right: 272px; padding: 24px 30px; flex: 1; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 24px; }
-    .topbar h1 { font-size: 1.38rem; font-weight: 800; }
-    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .sync-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 30px; font-size: 0.78rem; font-weight: 600; background: var(--warning-bg); color: var(--warning); }
-    .sync-pill.online { background: var(--success-bg); color: var(--success); }
-    .user-badge { display: flex; align-items: center; gap: 8px; background: var(--bg-card); padding: 8px 14px; border-radius: 30px; border: 1px solid var(--border); font-size: 0.84rem; font-weight: 600; }
-
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 16px; border: none; border-radius: 10px; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-success { background: var(--success); color: #fff; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
-    .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 8px; }
-
-    .input-group { text-align: right; margin-bottom: 12px; }
-    .input-group label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 5px; }
-    .input-group input, .input-group select, .input-group textarea { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-body); color: var(--text-main); font-size: 0.9rem; outline: none; }
-
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 16px; margin-bottom: 22px; }
-    .stat-card { background: var(--bg-card); padding: 18px 20px; border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); display: flex; align-items: center; justify-content: space-between; }
-    .stat-info p { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 4px; }
-    .stat-info h3 { font-size: 1.55rem; font-weight: 800; }
-    .stat-icon { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
-    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px; margin-bottom: 22px; }
-    .chart-box { height: 270px; position: relative; }
-    .card { background: var(--bg-card); border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); padding: 22px; margin-bottom: 22px; }
-    .card-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
-    .filters-row { display: flex; gap: 10px; flex-wrap: wrap; }
-    .filters-row input, .filters-row select { padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-body); color: var(--text-main); font-size: 0.86rem; outline: none; }
-
-    .table-responsive { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 880px; }
-    th, td { padding: 12px 13px; text-align: right; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
-    th { background: var(--bg-body); color: var(--text-muted); font-weight: 700; font-size: 0.8rem; }
-    tr:hover td { background: var(--primary-light); }
-
-    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 20px; font-size: 0.76rem; font-weight: 600; }
-    .badge-success { background: var(--success-bg); color: var(--success); }
-    .badge-danger { background: var(--danger-bg); color: var(--danger); }
-    .badge-info { background: var(--primary-light); color: var(--primary); }
-    .badge-pink { background: var(--pink-bg); color: var(--pink); }
-
-    .progress-bar { width: 85px; height: 7px; background: var(--border); border-radius: 10px; overflow: hidden; display: inline-block; vertical-align: middle; margin-left: 6px; }
-    .progress-fill { height: 100%; background: var(--primary); border-radius: 10px; }
-
-    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.68); backdrop-filter: blur(5px); z-index: 999; align-items: center; justify-content: center; padding: 16px; }
-    .modal-backdrop.open { display: flex; }
-    .modal { background: var(--bg-card); width: 100%; max-width: 800px; max-height: 92vh; overflow-y: auto; border-radius: 20px; padding: 24px; border: 1px solid var(--border); }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
-
-    .profile-tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; flex-wrap: wrap; }
-    .tab-btn { padding: 8px 14px; border-radius: 9px; border: none; background: transparent; color: var(--text-muted); cursor: pointer; font-weight: 600; font-size: 0.86rem; }
-    .tab-btn.active { background: var(--primary-light); color: var(--primary); }
-
-    .skill-matrix-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 14px; background: var(--bg-body); border-radius: 12px; margin-bottom: 8px; flex-wrap: wrap; border: 1px solid var(--border); }
-    .skill-matrix-row.primary-unit-row { border-color: var(--primary); background: var(--primary-light); }
-    .skill-matrix-row select, .skill-matrix-row input[type="number"] { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-main); font-size: 0.85rem; }
-    .log-item { padding: 12px; border-radius: 11px; border: 1px solid var(--border); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .hidden { display: none !important; }
-    .mobile-toggle { display: none; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-main); padding: 8px 12px; border-radius: 10px; cursor: pointer; }
+
+    /* Login */
+    .login-wrap {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 45px rgba(0,0,0,.35);
+    }
+    .login-card h1 { margin: 0 0 6px; font-size: 1.25rem; }
+    .login-card p { margin: 0 0 18px; color: var(--muted); font-size: .9rem; }
+
+    /* Layout */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      right: 0;
+      z-index: 1000;
+      transform: translateX(0);
+      transition: transform .25s ease;
+    }
+    .sidebar.is-closed {
+      transform: translateX(100%);
+    }
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 6px;
+    }
+    .nav-btn {
+      width: 100%;
+      text-align: right;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-size: .92rem;
+    }
+    .nav-btn:hover, .nav-btn.active {
+      background: var(--card);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, .65);
+      z-index: 990;
+    }
+    .sidebar-overlay.is-open {
+      display: block;
+    }
+
+    .main-area {
+      flex: 1;
+      margin-right: var(--sidebar-w);
+      min-width: 0;
+      transition: margin-right .25s ease;
+    }
+    .app-shell.sidebar-collapsed .main-area {
+      margin-right: 0;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 500;
+      background: rgba(15, 23, 42, .92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .hamburger-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 1.25rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .hamburger-btn:hover { border-color: var(--primary); }
+    .status-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: .8rem;
+      border: 1px solid var(--border);
+    }
+    .status-online { color: var(--success); border-color: var(--success); }
+    .status-offline { color: var(--warning); border-color: var(--warning); }
+
+    .content { padding: 20px; max-width: 1320px; margin: 0 auto; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 18px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .kpi-num { font-size: 1.7rem; font-weight: 700; color: var(--primary); }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 5px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .btn {
+      background: var(--primary-dark);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 9px 14px;
+      cursor: pointer;
+      font-size: .9rem;
+    }
+    .btn:hover { opacity: .92; }
+    .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-success { background: #15803d; }
+    .btn-danger { background: #b91c1c; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 9px 10px; text-align: right; white-space: nowrap; }
+    th { color: var(--muted); font-weight: 600; }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      background: var(--panel);
+      border: 1px solid var(--primary);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      z-index: 2000;
+      box-shadow: 0 10px 25px rgba(0,0,0,.4);
+    }
 
     @media (max-width: 900px) {
       .sidebar { transform: translateX(100%); }
-      .sidebar.open { transform: translateX(0); }
-      .main-content { margin-right: 0; padding: 16px; }
-      .mobile-toggle { display: inline-flex; }
+      .sidebar.is-open { transform: translateX(0); }
+      .main-area, .app-shell.sidebar-collapsed .main-area { margin-right: 0; }
     }
   </style>
 </head>
-<body data-theme="default">
+<body>
 
-  <div id="loginScreen" class="login-wrapper">
+  <!-- Login View -->
+  <section id="loginView" class="login-wrap">
     <div class="login-card">
-      <div class="login-logo"><i class="fa-solid fa-industry"></i></div>
-      <h1>سامانه نیروهای صف</h1>
-      <p>پرتال جامع کنترل کیفیت، تولید، انبارها و تعمیرات</p>
+      <h1>ورود به سامانه نیروهای صف</h1>
+      <p>واحدهای کنترل کیفیت، تولید، انبار و نگهداری</p>
       <form id="loginForm">
-        <div class="login-field"><label><i class="fa-solid fa-user"></i> نام کاربری</label><input type="text" id="loginUser" required /></div>
-        <div class="login-field"><label><i class="fa-solid fa-lock"></i> رمز عبور</label><input type="password" id="loginPass" required /></div>
-        <button type="submit" class="login-btn"><i class="fa-solid fa-right-to-bracket"></i> ورود امن به سامانه</button>
-      </form>
-      <div id="loginError" class="login-error">نام کاربری یا رمز عبور نادرست است.</div>
-    </div>
-  </div>
-
-  <div id="appLayout" class="app-layout">
-    <aside class="sidebar" id="sidebar">
-      <div class="brand">
-        <div class="brand-icon"><i class="fa-solid fa-industry"></i></div>
-        <div><h2>نیروهای صف</h2><span>کیفیت • تولید • انبار • تعمیرات</span></div>
-      </div>
-      <div class="nav-item active" onclick="switchView('dashboard', this)"><i class="fa-solid fa-chart-line"></i> داشبورد تحلیلی</div>
-      <div class="nav-item" onclick="switchView('personnel', this)"><i class="fa-solid fa-users"></i> پرسنل و مهارت‌ها</div>
-      <div class="nav-item" onclick="switchView('weights', this)"><i class="fa-solid fa-scale-unbalanced"></i> ضرایب وزن‌دهی مهارت</div>
-      <div class="nav-item" onclick="switchView('rewards', this)"><i class="fa-solid fa-award"></i> تشویق و توبیخ‌ها</div>
-      <div class="nav-item" onclick="switchView('users', this)"><i class="fa-solid fa-user-shield"></i> مدیریت کاربران (رؤسا)</div>
-      <div class="nav-item" onclick="switchView('settings', this)"><i class="fa-solid fa-cloud"></i> آنلاین‌سازی و پشتیبان</div>
-      <div class="sidebar-footer">
-        <div style="font-size: 0.76rem; margin-bottom: 8px; opacity: 0.85;">تم‌های ظاهری:</div>
-        <div class="theme-switcher">
-          <div class="theme-dot active" style="background: #1d4ed8;" onclick="setTheme('default', this)">آبی</div>
-          <div class="theme-dot" style="background: #0f172a;" onclick="setTheme('dark', this)">تاریک</div>
-          <div class="theme-dot" style="background: #0f766e;" onclick="setTheme('emerald', this)">زمردی</div>
-          <div class="theme-dot" style="background: #9a3412;" onclick="setTheme('royal', this)">مسی</div>
+        <div class="field">
+          <label>نام کاربری</label>
+          <input id="loginUser" type="text" value="admin" required />
         </div>
-        <button class="btn btn-danger btn-sm" style="width: 100%;" onclick="logout()"><i class="fa-solid fa-arrow-right-from-bracket"></i> خروج از حساب</button>
+        <div class="field">
+          <label>رمز عبور</label>
+          <input id="loginPass" type="password" value="1234" required />
+        </div>
+        <button class="btn" style="width:100%" type="submit">ورود</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- App Shell -->
+  <div id="appShell" class="app-shell hidden">
+    <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar(false)"></div>
+
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <strong>منوی سامانه</strong>
+        <button type="button" class="btn btn-ghost" style="padding:4px 9px" onclick="toggleSidebar(false)">✕</button>
+      </div>
+      <button type="button" class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">داشبورد و نمودار</button>
+      <button type="button" class="nav-btn" data-tab="personnel" onclick="switchTab('personnel')">پرسنل و مهارت‌ها</button>
+      <button type="button" class="nav-btn" data-tab="evaluations" onclick="switchTab('evaluations')">ارزیابی فصلی و انضباطی</button>
+      <button type="button" class="nav-btn" data-tab="weights" onclick="switchTab('weights')">وزن‌دهی مهارت‌ها</button>
+      <button type="button" class="nav-btn" data-tab="users" onclick="switchTab('users')">مدیریت کاربران (رؤسا)</button>
+      <button type="button" class="nav-btn" data-tab="cloud" onclick="switchTab('cloud')">آنلاین‌سازی و پشتیبان</button>
+      <div style="margin-top:auto; padding-top:12px; border-top:1px solid var(--border)">
+        <button type="button" class="btn btn-danger" style="width:100%" onclick="logout()">خروج از حساب</button>
       </div>
     </aside>
 
-    <main class="main-content">
-      <div class="topbar">
-        <div style="display:flex; align-items:center; gap:10px;">
-          <button class="mobile-toggle" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
-          <h1 id="pageTitle">داشبورد تحلیلی نیروهای صف</h1>
-        </div>
-        <div class="topbar-actions">
-          <span id="syncStatus" class="sync-pill"><i class="fa-solid fa-hard-drive"></i> ذخیره محلی</span>
-          <button class="btn btn-success btn-sm" onclick="exportToExcel()"><i class="fa-solid fa-file-excel"></i> خروجی اکسل</button>
-          <div class="user-badge"><i class="fa-solid fa-user-tie" style="color: var(--primary);"></i><span id="currentUserName">مدیر</span></div>
-        </div>
-      </div>
-
-      <section id="view-dashboard">
-        <div class="stats-grid">
-          <div class="stat-card"><div class="stat-info"><p>کل نیروهای صف</p><h3 id="statTotal">0</h3></div><div class="stat-icon" style="background: var(--primary-light); color: var(--primary);"><i class="fa-solid fa-users"></i></div></div>
-          <div class="stat-card"><div class="stat-info"><p>آقایان</p><h3 id="statMale">0</h3></div><div class="stat-icon" style="background: #dbeafe; color: #1d4ed8;"><i class="fa-solid fa-mars"></i></div></div>
-          <div class="stat-card"><div class="stat-info"><p>بانوان</p><h3 id="statFemale">0</h3></div><div class="stat-icon" style="background: var(--pink-bg); color: var(--pink);"><i class="fa-solid fa-venus"></i></div></div>
-          <div class="stat-card"><div class="stat-info"><p>میانگین نمره نهایی مهارت</p><h3 id="statAvgSkill">0</h3></div><div class="stat-icon" style="background: var(--success-bg); color: var(--success);"><i class="fa-solid fa-screwdriver-wrench"></i></div></div>
-          <div class="stat-card"><div class="stat-info"><p>میانگین ارزیابی دوره‌ای</p><h3 id="statAvgEval">0</h3></div><div class="stat-icon" style="background: var(--warning-bg); color: var(--warning);"><i class="fa-solid fa-star"></i></div></div>
-        </div>
-        <div class="charts-grid">
-          <div class="card"><h3 style="margin-bottom: 12px; font-size: 1rem;">تفکیک جنسیت نیروهای صف</h3><div class="chart-box"><canvas id="genderChart"></canvas></div></div>
-          <div class="card"><h3 style="margin-bottom: 12px; font-size: 1rem;">تعداد پرسنل بر اساس واحد سازمانی</h3><div class="chart-box"><canvas id="unitChart"></canvas></div></div>
-        </div>
-        <div class="card"><h3 style="margin-bottom: 12px; font-size: 1rem;">میانگین سطح مهارت کل تیم در حوزه‌های تخصصی</h3><div class="chart-box"><canvas id="skillsChart"></canvas></div></div>
-      </section>
-
-      <section id="view-personnel" class="hidden">
-        <div class="card">
-          <div class="card-header">
-            <div class="filters-row">
-              <input type="text" id="searchInput" placeholder="جستجو نام یا کد..." oninput="renderPersonnelTable()" />
-              <select id="unitFilter" onchange="renderPersonnelTable()">
-                <option value="all">همه واحدها</option>
-                <option value="کنترل کیفیت">کنترل کیفیت</option>
-                <option value="تولید">تولید</option>
-                <option value="انبارها">انبارها</option>
-                <option value="تعمیرات">تعمیرات</option>
-              </select>
-              <select id="genderFilter" onchange="renderPersonnelTable()">
-                <option value="all">همه (زن/مرد)</option>
-                <option value="مرد">مرد</option>
-                <option value="زن">زن</option>
-              </select>
-            </div>
-            <button class="btn btn-primary btn-sm" onclick="openPersonModal()"><i class="fa-solid fa-user-plus"></i> افزودن پرسنل جدید</button>
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="hamburgerBtn" class="hamburger-btn" aria-label="باز و بسته کردن منو" onclick="toggleSidebar()">☰</button>
+          <div>
+            <strong id="currentUserLabel">کاربر</strong>
+            <span id="currentRoleLabel" style="color:var(--muted); font-size:.82rem; margin-right:6px"></span>
           </div>
-          <div class="table-responsive">
+        </div>
+        <div class="row">
+          <span id="cloudStatus" class="status-pill status-offline">آفلاین (محلی)</span>
+          <button type="button" class="btn btn-success" onclick="exportExcel()">خروجی اکسل</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Dashboard -->
+        <section id="tab-dashboard" class="tab-panel">
+          <div class="grid-4">
+            <div class="card"><div style="color:var(--muted)">کل پرسنل</div><div id="kpiTotal" class="kpi-num">0</div></div>
+            <div class="card"><div style="color:var(--muted)">میانگین امتیاز کل</div><div id="kpiAvgScore" class="kpi-num">0</div></div>
+            <div class="card"><div style="color:var(--muted)">موارد انضباطی/تشویقی</div><div id="kpiLogs" class="kpi-num">0</div></div>
+            <div class="card"><div style="color:var(--muted)">واحدهای فعال</div><div class="kpi-num">4</div></div>
+          </div>
+          <div class="grid-2">
+            <div class="card"><h3>توزیع پرسنل بر اساس واحد</h3><canvas id="unitChart"></canvas></div>
+            <div class="card"><h3>توزیع جنسیتی</h3><canvas id="genderChart"></canvas></div>
+          </div>
+        </section>
+
+        <!-- Personnel -->
+        <section id="tab-personnel" class="tab-panel hidden">
+          <div class="card">
+            <h3>ثبت / ویرایش پرسنل</h3>
+            <form id="personForm" class="grid-4">
+              <input type="hidden" id="personId" />
+              <div class="field"><label>نام و نام خانوادگی</label><input id="pName" required /></div>
+              <div class="field">
+                <label>واحد اصلی</label>
+                <select id="pUnit">
+                  <option value="QC">کنترل کیفیت (QC)</option>
+                  <option value="Production">تولید (Production)</option>
+                  <option value="Warehouse">انبار (Warehouse)</option>
+                  <option value="Maintenance">نگهداری (Maintenance)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>جنسیت</label>
+                <select id="pGender"><option value="مرد">مرد</option><option value="زن">زن</option></select>
+              </div>
+              <div class="field"><label>مهارت اصلی (۰ تا ۱۰۰)</label><input id="pPrimarySkill" type="number" min="0" max="100" value="75" /></div>
+              <div class="field"><label>مهارت فرعی (۰ تا ۱۰۰)</label><input id="pSecondarySkill" type="number" min="0" max="100" value="50" /></div>
+              <div class="field">
+                <label>تایید مدیر برای مهارت فرعی</label>
+                <select id="pSecondaryApproved"><option value="false">خیر</option><option value="true">بله</option></select>
+              </div>
+              <div class="field" style="display:flex; align-items:flex-end; gap:8px">
+                <button class="btn" type="submit">ذخیره پرسنل</button>
+                <button class="btn btn-ghost" type="button" onclick="resetPersonForm()">پاک کردن</button>
+              </div>
+            </form>
+          </div>
+          <div class="card table-wrap">
             <table>
               <thead>
-                <tr>
-                  <th>کد</th>
-                  <th>نام و نام خانوادگی</th>
-                  <th>جنسیت</th>
-                  <th>واحد / محل کار</th>
-                  <th>سمت</th>
-                  <th>مدرک تحصیلی</th>
-                  <th>نمره نهایی مهارت</th>
-                  <th>میانگین ارزیابی</th>
-                  <th>عملیات</th>
-                </tr>
+                <tr><th>نام</th><th>واحد</th><th>جنسیت</th><th>مهارت اصلی</th><th>مهارت فرعی</th><th>امتیاز نهایی</th><th>عملیات</th></tr>
               </thead>
-              <tbody id="personnelTableBody"></tbody>
+              <tbody id="personnelTbody"></tbody>
             </table>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section id="view-weights" class="hidden">
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h3><i class="fa-solid fa-scale-unbalanced" style="color: var(--primary);"></i> تنظیم ضرایب وزن‌دهی واحدها و مهارت‌ها</h3>
-              <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">ضریب پایه واحد اصلی فرد و ضریب مهارت‌های تاییدشده سایر واحدها را تعیین کنید.</p>
+        <!-- Evaluations & Logs -->
+        <section id="tab-evaluations" class="tab-panel hidden">
+          <div class="card">
+            <h3>ثبت ارزیابی فصلی و تشویقی/انضباطی</h3>
+            <form id="evalForm" class="grid-4">
+              <div class="field"><label>پرسنل</label><select id="evalPerson"></select></div>
+              <div class="field">
+                <label>فصل</label>
+                <select id="evalQuarter"><option>بهار</option><option>تابستان</option><option>پاییز</option><option>زمستان</option></select>
+              </div>
+              <div class="field"><label>نمره ارزیابی (۰ تا ۱۰۰)</label><input id="evalScore" type="number" min="0" max="100" value="80" /></div>
+              <div class="field">
+                <label>نوع ثبت</label>
+                <select id="logType"><option value="none">فقط ارزیابی</option><option value="incentive">تشویقی (+۵)</option><option value="disciplinary">انضباطی (-۸)</option></select>
+              </div>
+              <div class="field" style="grid-column:1/-1"><label>توضیحات</label><input id="logNote" placeholder="مثلاً رعایت دقیق دستورالعمل یا تاخیر..." /></div>
+              <div class="field"><button class="btn" type="submit">ثبت امتیاز</button></div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Weights -->
+        <section id="tab-weights" class="tab-panel hidden">
+          <div class="card">
+            <h3>تنظیم وزن مهارت‌ها و ارزیابی</h3>
+            <div class="grid-4">
+              <div class="field"><label>وزن مهارت اصلی</label><input id="wPrimary" type="number" step="0.1" value="0.5" /></div>
+              <div class="field"><label>وزن مهارت فرعی (تاییدشده)</label><input id="wSecondary" type="number" step="0.1" value="0.2" /></div>
+              <div class="field"><label>وزن ارزیابی فصلی</label><input id="wEval" type="number" step="0.1" value="0.3" /></div>
+              <div class="field" style="display:flex; align-items:flex-end"><button class="btn" onclick="saveWeights()">ذخیره وزن‌ها</button></div>
             </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-              <label style="font-size:0.84rem;">ضریب واحد اصلی:</label>
-              <input type="number" id="primaryUnitMultiplier" min="1" max="5" step="0.5" value="2" style="width:80px; padding:6px 10px; border-radius:8px; border:1px solid var(--border); background:var(--bg-body); color:var(--text-main);" />
-              <label style="font-size:0.84rem;">ضریب سایر مشاغل تاییدشده:</label>
-              <input type="number" id="secondaryUnitMultiplier" min="0.1" max="2" step="0.1" value="0.5" style="width:80px; padding:6px 10px; border-radius:8px; border:1px solid var(--border); background:var(--bg-body); color:var(--text-main);" />
+          </div>
+        </section>
+
+        <!-- Users -->
+        <section id="tab-users" class="tab-panel hidden">
+          <div class="card">
+            <h3>مدیریت کاربران و رؤسا</h3>
+            <div class="row" style="margin-bottom:14px">
+              <button class="btn btn-success" onclick="createDefaultUnitUsers()">ساخت خودکار یوزرهای ۴ واحد</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>نام کاربری</th><th>نقش</th><th>واحد مجاز</th></tr></thead>
+                <tbody id="usersTbody"></tbody>
+              </table>
             </div>
           </div>
-          <div id="weightsEditorContainer"></div>
-          <div style="margin-top: 16px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;">
-            <button class="btn btn-outline btn-sm" onclick="resetWeights()"><i class="fa-solid fa-rotate-left"></i> بازگشت به پیش‌فرض</button>
-            <button class="btn btn-primary" onclick="saveWeightsFromForm()"><i class="fa-solid fa-save"></i> ذخیره ضرایب و محاسبه مجدد</button>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      <section id="view-rewards" class="hidden">
-        <div class="card">
-          <div class="card-header">
-            <h3>گزارش جامع تشویق‌ها و توبیخ‌ها</h3>
-            <select id="rewardTypeFilter" onchange="renderAllRewards()" style="padding:8px 12px; border:1px solid var(--border); border-radius:9px; background:var(--bg-body); color:var(--text-main);">
-              <option value="all">همه موارد</option>
-              <option value="تشویق">فقط تشویق</option>
-              <option value="توبیخ">فقط توبیخ</option>
-            </select>
+        <!-- Cloud -->
+        <section id="tab-cloud" class="tab-panel hidden">
+          <div class="card">
+            <h3>اتصال به Firebase Firestore (کالکشن staff_system)</h3>
+            <div class="field">
+              <label>تنظیمات firebaseConfig (JSON استاندارد)</label>
+              <textarea id="firebaseConfigInput" rows="7" placeholder='{"apiKey":"...","authDomain":"...","projectId":"amc-qc","storageBucket":"...","messagingSenderId":"...","appId":"..."}'></textarea>
+            </div>
+            <div class="row">
+              <button class="btn" onclick="saveAndConnectFirebase()">ذخیره و اتصال آنلاین</button>
+              <button class="btn btn-success" onclick="pushAllToCloud()">ارسال داده‌ها به ابر</button>
+              <button class="btn btn-ghost" onclick="clearFirebaseConfig()">قطع اتصال ابری</button>
+            </div>
           </div>
-          <div class="table-responsive">
-            <table><thead><tr><th>نام پرسنل</th><th>واحد</th><th>نوع</th><th>تاریخ</th><th>شرح</th><th>تاثیر نمره</th></tr></thead><tbody id="allRewardsTable"></tbody></table>
-          </div>
-        </div>
-      </section>
-
-      <section id="view-users" class="hidden">
-        <div class="card">
-          <div class="card-header">
-            <h3>تعریف و مدیریت کاربران (رؤسای واحدها)</h3>
-            <button type="button" class="btn btn-outline btn-sm" onclick="seedUnitHeads()"><i class="fa-solid fa-wand-magic-sparkles"></i> ساخت خودکار یوزرهای ۴ واحد</button>
-          </div>
-          <form onsubmit="addUserAccount(event)" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px; background:var(--bg-body); padding:14px; border-radius:12px;">
-            <input type="text" id="newUName" placeholder="نام و سمت" required style="flex:2; padding:9px 12px; border:1px solid var(--border); border-radius:9px; background:var(--bg-card); color:var(--text-main);" />
-            <input type="text" id="newUUser" placeholder="نام کاربری" required style="flex:1; padding:9px 12px; border:1px solid var(--border); border-radius:9px; background:var(--bg-card); color:var(--text-main);" />
-            <input type="password" id="newUPass" placeholder="رمز عبور" required style="flex:1; padding:9px 12px; border:1px solid var(--border); border-radius:9px; background:var(--bg-card); color:var(--text-main);" />
-            <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus"></i> افزودن کاربر</button>
-          </form>
-          <div class="table-responsive"><table><thead><tr><th>نام کاربری</th><th>نام نمایشی / سمت</th><th>سطح دسترسی</th><th>حذف</th></tr></thead><tbody id="usersTableBody"></tbody></table></div>
-        </div>
-      </section>
-
-      <section id="view-settings" class="hidden">
-        <div class="card">
-          <h3 style="margin-bottom: 10px;"><i class="fa-solid fa-cloud-arrow-up"></i> اتصال آنلاین به Firebase Firestore</h3>
-          <div class="input-group"><label>تنظیمات firebaseConfig (JSON)</label><textarea id="firebaseConfigInput" rows="5"></textarea></div>
-          <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <button class="btn btn-primary btn-sm" onclick="saveFirebaseConfig()"><i class="fa-solid fa-plug"></i> ذخیره و اتصال آنلاین</button>
-            <button class="btn btn-outline btn-sm" onclick="pushToCloud()"><i class="fa-solid fa-upload"></i> ارسال داده‌ها به ابر</button>
-          </div>
-        </div>
-        <div class="card">
-          <h3 style="margin-bottom: 12px;"><i class="fa-solid fa-database"></i> پشتیبان‌گیری و بازیابی محلی (JSON)</h3>
-          <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <button class="btn btn-primary btn-sm" onclick="downloadBackup()"><i class="fa-solid fa-download"></i> دانلود بکاپ JSON</button>
-            <label class="btn btn-outline btn-sm" style="cursor:pointer;"><i class="fa-solid fa-upload"></i> بازیابی بکاپ <input type="file" accept=".json" onchange="restoreBackup(event)" style="display:none;" /></label>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <div id="personModal" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-header"><h3 id="personModalTitle">ثبت پرسنل جدید</h3><button class="btn btn-outline btn-sm" onclick="closeModal('personModal')"><i class="fa-solid fa-xmark"></i></button></div>
-      <form id="personForm">
-        <input type="hidden" id="editPersonId" />
-        <div class="form-grid">
-          <div class="input-group"><label>کد پرسنلی *</label><input type="text" id="pCode" required /></div>
-          <div class="input-group"><label>نام و نام خانوادگی *</label><input type="text" id="pName" required /></div>
-          <div class="input-group"><label>جنسیت *</label><select id="pGender" required><option value="مرد">مرد</option><option value="زن">زن</option></select></div>
-          <div class="input-group"><label>کد ملی</label><input type="text" id="pNationalId" /></div>
-          <div class="input-group"><label>شماره تماس</label><input type="text" id="pPhone" /></div>
-          <div class="input-group"><label>واحد / محل کار اصلی *</label><select id="pUnit" required><option value="کنترل کیفیت">کنترل کیفیت</option><option value="تولید">تولید</option><option value="انبارها">انبارها</option><option value="تعمیرات">تعمیرات</option></select></div>
-          <div class="input-group"><label>سمت سازمانی *</label><input type="text" id="pRole" required /></div>
-          <div class="input-group"><label>تاریخ استخدام</label><input type="text" id="pHireDate" placeholder="1403/01/15" /></div>
-          <div class="input-group">
-            <label>مدرک تحصیلی</label>
-            <select id="pEducation">
-              <option value="زیردیپلم">زیردیپلم</option>
-              <option value="دیپلم">دیپلم</option>
-              <option value="کاردانی">کاردانی</option>
-              <option value="کارشناسی">کارشناسی</option>
-              <option value="کارشناسی ارشد و بالاتر">کارشناسی ارشد و بالاتر</option>
-            </select>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-outline" onclick="closeModal('personModal')">انصراف</button>
-          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save"></i> ذخیره</button>
-        </div>
-      </form>
+        </section>
+      </main>
     </div>
   </div>
 
-  <div id="profileModal" class="modal-backdrop">
-    <div class="modal" style="max-width: 820px;">
-      <div class="modal-header">
-        <div><h3 id="profName">نام پرسنل</h3><span id="profMeta" style="font-size:0.84rem; color:var(--text-muted);"></span></div>
-        <button class="btn btn-outline btn-sm" onclick="closeModal('profileModal')"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <div class="profile-tabs">
-        <button class="tab-btn active" onclick="switchProfileTab('info', this)">اطلاعات فردی</button>
-        <button class="tab-btn" onclick="switchProfileTab('skills', this)">مهارت‌های واحد و چندمهارتی</button>
-        <button class="tab-btn" onclick="switchProfileTab('evals', this)">ارزیابی‌های سالانه (۴ دوره)</button>
-        <button class="tab-btn" onclick="switchProfileTab('logs', this)">تشویق و توبیخ</button>
-      </div>
-      <div id="ptab-info"></div>
-      <div id="ptab-skills" class="hidden">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; background:var(--primary-light); padding:12px 16px; border-radius:12px; flex-wrap:wrap; gap:8px;">
-          <div><strong>نمره نهایی مهارت (وزن‌دار + تشویق/توبیخ):</strong><span id="profSkillFormulaHint" style="font-size:0.78rem; color:var(--text-muted); display:block;"></span></div>
-          <span id="profSkillTotalBadge" style="font-size:1.22rem; font-weight:800; color:var(--primary);">0</span>
-        </div>
-        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:12px;">
-          <label style="font-size:0.86rem; font-weight:700;">انتخاب واحد برای نمایش/ثبت مهارت‌ها:</label>
-          <select id="profileSkillUnitSelect" onchange="renderProfileSkillsTab()" style="padding:7px 12px; border-radius:9px; border:1px solid var(--border); background:var(--bg-body); color:var(--text-main);">
-            <option value="کنترل کیفیت">کنترل کیفیت</option><option value="تولید">تولید</option><option value="انبارها">انبارها</option><option value="تعمیرات">تعمیرات</option>
-          </select>
-        </div>
-        <div id="skillMatrixContainer"></div>
-      </div>
-      <div id="ptab-evals" class="hidden">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; background:var(--success-bg); padding:12px 16px; border-radius:12px;"><strong>میانگین کل تمام ارزیابی‌های ثبت‌شده:</strong><span id="profEvalAvgBadge" style="font-size:1.15rem; font-weight:800; color:var(--success);">0</span></div>
-        <form onsubmit="saveQuarterlyEval(event)" style="background:var(--bg-body); padding:14px; border-radius:12px; margin-bottom:16px;">
-          <div class="form-grid" style="margin-bottom:10px;">
-            <div class="input-group" style="margin:0;"><label>سال</label><input type="number" id="evalYear" value="1405" required /></div>
-            <div class="input-group" style="margin:0;"><label>دوره ۱</label><input type="number" id="evalQ1" min="0" max="100" /></div>
-            <div class="input-group" style="margin:0;"><label>دوره ۲</label><input type="number" id="evalQ2" min="0" max="100" /></div>
-            <div class="input-group" style="margin:0;"><label>دوره ۳</label><input type="number" id="evalQ3" min="0" max="100" /></div>
-            <div class="input-group" style="margin:0;"><label>دوره ۴</label><input type="number" id="evalQ4" min="0" max="100" /></div>
-          </div>
-          <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-save"></i> ثبت / بروزرسانی ارزیابی این سال</button>
-        </form>
-        <div class="table-responsive"><table style="min-width:500px;"><thead><tr><th>سال</th><th>دوره ۱</th><th>دوره ۲</th><th>دوره ۳</th><th>دوره ۴</th><th>میانگین سال</th><th>حذف</th></tr></thead><tbody id="evalsHistoryBody"></tbody></table></div>
-      </div>
-      <div id="ptab-logs" class="hidden">
-        <div id="logsList" style="margin-bottom:14px;"></div>
-        <form onsubmit="addLog(event)" style="background:var(--bg-body); padding:14px; border-radius:12px;">
-          <div class="form-grid" style="margin-bottom:10px;">
-            <select id="logType" style="padding:9px; border:1px solid var(--border); border-radius:8px; background:var(--bg-card); color:var(--text-main);"><option value="تشویق">تشویق</option><option value="توبیخ">توبیخ</option></select>
-            <input type="text" id="logDate" placeholder="تاریخ (1405/09/15)" required style="padding:9px; border:1px solid var(--border); border-radius:8px; background:var(--bg-card); color:var(--text-main);" />
-            <input type="number" id="logPoints" value="5" required style="padding:9px; border:1px solid var(--border); border-radius:8px; background:var(--bg-card); color:var(--text-main);" />
-          </div>
-          <div style="display:flex; gap:10px;"><input type="text" id="logDesc" placeholder="علت و شرح..." required style="flex:1; padding:9px; border:1px solid var(--border); border-radius:8px; background:var(--bg-card); color:var(--text-main);" /><button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus"></i> ثبت</button></div>
-        </form>
-      </div>
-    </div>
-  </div>
+  <div id="toast" class="toast hidden"></div>
 
   <script>
-    const UNIT_SKILLS = {
-      'کنترل کیفیت': ['بازرسی چشمی و ابعادی', 'نمونه‌برداری AQL', 'ابزار دقیق (کولیس/میکرومتر)', 'مستندسازی NCR و کنترل حین تولید'],
-      'تولید': ['فلزکاری', 'جوشکاری', 'تولید فوم', 'تولید روکش', 'مونتاژ صندلی', 'درس آپ داشبورد', 'درس آپ اکسل عقب'],
-      'انبارها': ['انبارداری و چیدمان FIFO/FEFO', 'کنترل موجودی و شمارش چرخشی', 'ثبت حواله و رسید سیستم', 'رانندگی لیفتراک و ایمنی انبار'],
-      'تعمیرات': ['تاسیسات مکانیکی', 'تاسیسات برقی و تابلو برق', 'جوشکاری تعمیراتی', 'مکانیکی و هیدرولیک/پنوماتیک', 'عیب‌یابی و نگهداری پیشگیرانه (PM)']
+    const KEYS = {
+      users: 'qc_users_v2',
+      logged: 'qc_logged_v2',
+      personnel: 'qc_personnel_v2',
+      weights: 'qc_weights_v2',
+      fbConfig: 'qc_fb_config_v2'
     };
-    const SKILL_LEVELS = [{ label: 'ندارد (۰)', value: 0 }, { label: 'مبتدی (۲۵)', value: 25 }, { label: 'متوسط (۵۰)', value: 50 }, { label: 'ماهر (۷۵)', value: 75 }, { label: 'استادکار (۱۰۰)', value: 100 }];
-    let weightConfig = JSON.parse(localStorage.getItem('qc_weight_config_v4')) || { primaryMultiplier: 2, secondaryMultiplier: 0.5, items: {} };
-    function getSkillWeight(unit, skill) { return Math.max(0, Number(weightConfig.items[`${unit}::${skill}`] ?? 1)); }
-    let users = JSON.parse(localStorage.getItem('qc_users_v2')) || [{ user: 'admin', pass: '1234', name: 'مدیر کل نیروهای صف', role: 'admin', unit: 'all', isAdmin: true }];
-    const DEFAULT_PERSONNEL = [
-      { id: '1', code: 'SF-101', name: 'رضا کریمی', gender: 'مرد', nationalId: '3091234567', phone: '09131112233', unit: 'تولید', role: 'اپراتور ارشد خط', hireDate: '1399/04/15', education: 'دیپلم', skills: { 'تولید::جوشکاری': 100, 'تولید::فلزکاری': 75 }, approvedSkills: {}, evals: { '1405': { q1: 95, q2: 92, q3: null, q4: null } }, logs: [] },
-      { id: '2', code: 'SF-102', name: 'سارا احمدی', gender: 'زن', nationalId: '2998765432', phone: '09134445566', unit: 'کنترل کیفیت', role: 'بازرس کنترل کیفیت', hireDate: '1401/02/01', education: 'کارشناسی', skills: { 'کنترل کیفیت::بازرسی چشمی و ابعادی': 100 }, approvedSkills: {}, evals: { '1405': { q1: 86, q2: 91, q3: 89, q4: null } }, logs: [] },
-      { id: '3', code: 'SF-103', name: 'حسین رضایی', gender: 'مرد', nationalId: '3112233445', phone: '09135556677', unit: 'انبارها', role: 'انباردار مواد اولیه', hireDate: '1400/09/01', education: 'کاردانی', skills: { 'انبارها::انبارداری و چیدمان FIFO/FEFO': 100 }, approvedSkills: {}, evals: { '1405': { q1: 84, q2: 88, q3: null, q4: null } }, logs: [] },
-      { id: '4', code: 'SF-104', name: 'مجید مرادی', gender: 'مرد', nationalId: '3089988776', phone: '09139990011', unit: 'تعمیرات', role: 'تکنسین ارشد نگهداری', hireDate: '1398/11/20', education: 'کاردانی', skills: { 'تعمیرات::تاسیسات برقی و تابلو برق': 100 }, approvedSkills: {}, evals: { '1405': { q1: 92, q2: 94, q3: null, q4: null } }, logs: [] }
+
+    const DEFAULT_USERS = [
+      { username: 'admin', password: '1234', role: 'admin', unit: 'ALL' }
     ];
-    let personnel = JSON.parse(localStorage.getItem('qc_personnel_v5')) || DEFAULT_PERSONNEL;
-    let activePersonId = null, db = null, charts = {};
 
-    function getLogsDelta(p) { return (p.logs || []).reduce((s, l) => s + (Number(l.points) || 0), 0); }
-    function calcFinalSkillScore(p) {
-      const sk = p.skills || {}, approved = p.approvedSkills || {};
-      const pM = Math.max(0.1, Number(weightConfig.primaryMultiplier ?? 2)), sM = Math.max(0, Number(weightConfig.secondaryMultiplier ?? 0.5));
-      let sum = 0, wSum = 0;
-      Object.keys(UNIT_SKILLS).forEach(u => {
-        const isP = p.unit === u;
-        UNIT_SKILLS[u].forEach(s => {
-          const k = `${u}::${s}`, lv = Number(sk[k]) || 0;
-          if (!isP && !approved[k]) return;
-          const w = getSkillWeight(u, s) * (isP ? pM : sM);
-          sum += lv * w; wSum += w;
-        });
-      });
-      const base = wSum > 0 ? sum / wSum : 0, delta = getLogsDelta(p);
-      return { base: Math.round(base * 10) / 10, delta, final: Math.round(Math.max(0, Math.min(100, base + delta)) * 10) / 10 };
-    }
-    function calcYearAvg(y) { const v = [y.q1, y.q2, y.q3, y.q4].filter(x => x !== null && x !== '' && !isNaN(x)).map(Number); return v.length ? Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 10) / 10 : null; }
-    function calcTotalEvalAvg(p) { const all = []; Object.values(p.evals || {}).forEach(y => [y.q1, y.q2, y.q3, y.q4].forEach(x => { if (x !== null && x !== '' && !isNaN(x)) all.push(Number(x)); })); return all.length ? Math.round((all.reduce((a, b) => a + b, 0) / all.length) * 10) / 10 : 0; }
-    function saveData() { localStorage.setItem('qc_personnel_v5', JSON.stringify(personnel)); if (db) db.collection('staff_system').doc('personnel_data').set({ items: personnel, updatedAt: Date.now() }).catch(() => {}); refreshAll(); }
-    function saveWeights() { localStorage.setItem('qc_weight_config_v4', JSON.stringify(weightConfig)); refreshAll(); }
-    function saveUsers() { localStorage.setItem('qc_users_v2', JSON.stringify(users)); renderUsersTable(); }
+    const DEFAULT_WEIGHTS = { primary: 0.5, secondary: 0.2, evalWeight: 0.3 };
 
-    function renderWeightsEditor() {
-      document.getElementById('primaryUnitMultiplier').value = weightConfig.primaryMultiplier ?? 2;
-      document.getElementById('secondaryUnitMultiplier').value = weightConfig.secondaryMultiplier ?? 0.5;
-      document.getElementById('weightsEditorContainer').innerHTML = Object.keys(UNIT_SKILLS).map(u => `<div style="margin-bottom:18px;"><h4 style="margin-bottom:8px; color:var(--primary);">${u}</h4>` + UNIT_SKILLS[u].map(s => `<div class="skill-matrix-row"><strong>${s}</strong><input type="number" class="w-item-input" data-key="${u}::${s}" min="0" step="0.5" value="${getSkillWeight(u, s)}" style="width:85px; text-align:center;" /></div>`).join('') + '</div>').join('');
-    }
-    function saveWeightsFromForm() { weightConfig.primaryMultiplier = Number(document.getElementById('primaryUnitMultiplier').value) || 2; weightConfig.secondaryMultiplier = Number(document.getElementById('secondaryUnitMultiplier').value) || 0.5; document.querySelectorAll('.w-item-input').forEach(i => weightConfig.items[i.dataset.key] = Number(i.value) || 0); saveWeights(); alert('ذخیره شد.'); }
-    function resetWeights() { weightConfig = { primaryMultiplier: 2, secondaryMultiplier: 0.5, items: {} }; saveWeights(); renderWeightsEditor(); }
+    let users = loadJSON(KEYS.users, DEFAULT_USERS);
+    let currentUser = loadJSON(KEYS.logged, null);
+    let personnel = loadJSON(KEYS.personnel, []);
+    let weights = loadJSON(KEYS.weights, DEFAULT_WEIGHTS);
+    let db = null;
+    let unitChartInstance = null;
+    let genderChartInstance = null;
 
-    document.getElementById('loginForm').addEventListener('submit', function(e) {
-      e.preventDefault();
-      const uVal = document.getElementById('loginUser').value.trim();
-      const pVal = document.getElementById('loginPass').value.trim();
-      const found = users.find(x => String(x.user).trim() === uVal && String(x.pass).trim() === pVal);
-      if (found) {
-        document.getElementById('loginError').style.display = 'none';
-        localStorage.setItem('qc_logged_v2', JSON.stringify(found));
-        initApp(found);
-      } else {
-        document.getElementById('loginError').style.display = 'block';
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : structuredClone(fallback);
+      } catch {
+        return structuredClone(fallback);
       }
+    }
+
+    function saveLocal() {
+      localStorage.setItem(KEYS.users, JSON.stringify(users));
+      localStorage.setItem(KEYS.personnel, JSON.stringify(personnel));
+      localStorage.setItem(KEYS.weights, JSON.stringify(weights));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    /* Sidebar toggle (fixed RTL open/close) */
+    function toggleSidebar(forceState) {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebarOverlay');
+      const shell = document.getElementById('appShell');
+      const isMobile = window.innerWidth <= 900;
+
+      if (isMobile) {
+        const nextOpen = typeof forceState === 'boolean' ? forceState : !sidebar.classList.contains('is-open');
+        sidebar.classList.toggle('is-open', nextOpen);
+        sidebar.classList.remove('is-closed');
+        overlay.classList.toggle('is-open', nextOpen);
+      } else {
+        const nextClosed = typeof forceState === 'boolean' ? !forceState : !sidebar.classList.contains('is-closed');
+        sidebar.classList.toggle('is-closed', nextClosed);
+        sidebar.classList.remove('is-open');
+        shell.classList.toggle('sidebar-collapsed', nextClosed);
+        overlay.classList.remove('is-open');
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && window.innerWidth <= 900) toggleSidebar(false);
     });
-    function initApp(user) { document.getElementById('loginScreen').style.display = 'none'; document.getElementById('appLayout').style.display = 'flex'; document.getElementById('currentUserName').textContent = user.name; setTheme(localStorage.getItem('qc_theme') || 'default'); renderWeightsEditor(); refreshAll(); }
-    function logout() { localStorage.removeItem('qc_logged_v2'); location.reload(); }
-    if (localStorage.getItem('qc_logged_v2')) initApp(JSON.parse(localStorage.getItem('qc_logged_v2')));
-    function setTheme(t, el) { document.body.setAttribute('data-theme', t); localStorage.setItem('qc_theme', t); document.querySelectorAll('.theme-dot').forEach(d => d.classList.remove('active')); if (el) el.classList.add('active'); }
-    function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
-    function switchView(id, el) { document.querySelectorAll('main section').forEach(s => s.classList.add('hidden')); document.getElementById('view-' + id).classList.remove('hidden'); document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active')); el.classList.add('active'); if (id === 'dashboard') renderCharts(); if (id === 'weights') renderWeightsEditor(); }
 
-    function refreshAll() {
-      document.getElementById('statTotal').textContent = personnel.length;
-      document.getElementById('statMale').textContent = personnel.filter(p => p.gender === 'مرد').length;
-      document.getElementById('statFemale').textContent = personnel.filter(p => p.gender === 'زن').length;
-      document.getElementById('statAvgSkill').textContent = personnel.length ? Math.round((personnel.reduce((a, b) => a + calcFinalSkillScore(b).final, 0) / personnel.length) * 10) / 10 : 0;
-      const evs = personnel.map(calcTotalEvalAvg).filter(Boolean);
-      document.getElementById('statAvgEval').textContent = evs.length ? Math.round((evs.reduce((a, b) => a + b, 0) / evs.length) * 10) / 10 : 0;
-      renderPersonnelTable(); renderAllRewards(); renderUsersTable(); renderCharts();
-    }
-
-    function renderCharts() {
-      if (charts.gender) charts.gender.destroy();
-      charts.gender = new Chart(document.getElementById('genderChart'), { type: 'doughnut', data: { labels: ['آقایان', 'بانوان'], datasets: [{ data: [personnel.filter(p => p.gender === 'مرد').length, personnel.filter(p => p.gender === 'زن').length], backgroundColor: ['#1d4ed8', '#db2777'] }] }, options: { responsive: true, maintainAspectRatio: false } });
-      const units = Object.keys(UNIT_SKILLS);
-      if (charts.unit) charts.unit.destroy();
-      charts.unit = new Chart(document.getElementById('unitChart'), { type: 'bar', data: { labels: units, datasets: [{ label: 'تعداد', data: units.map(u => personnel.filter(p => p.unit === u).length), backgroundColor: '#0284c7' }] }, options: { responsive: true, maintainAspectRatio: false } });
-      if (charts.skills) charts.skills.destroy();
-      charts.skills = new Chart(document.getElementById('skillsChart'), { type: 'bar', data: { labels: units, datasets: [{ label: 'میانگین مهارت', data: units.map(u => { const l = personnel.filter(p => p.unit === u); return l.length ? Math.round(l.reduce((a, p) => a + calcFinalSkillScore(p).final, 0) / l.length) : 0; }), backgroundColor: '#059669' }] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } } });
-    }
-
-    function renderPersonnelTable() {
-      const q = document.getElementById('searchInput').value.trim().toLowerCase(), u = document.getElementById('unitFilter').value, g = document.getElementById('genderFilter').value;
-      const curUser = JSON.parse(localStorage.getItem('qc_logged_v2') || '{}');
-      const lockedUnit = (curUser.role === 'head' && curUser.unit && curUser.unit !== 'all') ? curUser.unit : null;
-      const list = personnel.filter(p => (!lockedUnit || p.unit === lockedUnit) && (p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q)) && (u === 'all' || p.unit === u) && (g === 'all' || p.gender === g));
-      document.getElementById('personnelTableBody').innerHTML = list.map(p => {
-        const sk = calcFinalSkillScore(p), ev = calcTotalEvalAvg(p);
-        return `<tr><td><strong>${p.code}</strong></td><td>${p.name}</td><td><span class="badge ${p.gender === 'زن' ? 'badge-pink' : 'badge-info'}">${p.gender}</span></td><td><span class="badge badge-info">${p.unit}</span></td><td>${p.role}</td><td><span class="badge badge-info">${p.education || '-'}</span></td><td><div class="progress-bar"><div class="progress-fill" style="width:${Math.min(100, sk.final)}%"></div></div><strong>${sk.final}</strong></td><td><strong>${ev || '-'}</strong></td><td><button class="btn btn-primary btn-sm" onclick="openProfile('${p.id}')">پرونده</button> <button class="btn btn-outline btn-sm" onclick="editPerson('${p.id}')"><i class="fa-solid fa-pen"></i></button> <button class="btn btn-danger btn-sm" onclick="deletePerson('${p.id}')"><i class="fa-solid fa-trash"></i></button></td></tr>`;
-      }).join('');
-    }
-
-    function renderAllRewards() {
-      const f = document.getElementById('rewardTypeFilter').value, rows = [];
-      personnel.forEach(p => (p.logs || []).forEach(l => { if (f === 'all' || l.type === f) rows.push({ name: p.name, unit: p.unit, ...l }); }));
-      document.getElementById('allRewardsTable').innerHTML = rows.length ? rows.map(r => `<tr><td>${r.name}</td><td>${r.unit}</td><td>${r.type}</td><td>${r.date}</td><td>${r.desc}</td><td>${r.points}</td></tr>`).join('') : '<tr><td colspan="6" style="text-align:center;">موردی ثبت نشده است.</td></tr>';
-    }
-    function renderUsersTable() { document.getElementById('usersTableBody').innerHTML = users.map((u, i) => `<tr><td>${u.user}</td><td>${u.name}</td><td>${u.isAdmin ? 'مدیر کل' : 'رئیس واحد'}</td><td>${u.user === 'admin' ? '-' : `<button class="btn btn-danger btn-sm" onclick="deleteUser(${i})">حذف</button>`}</td></tr>`).join(''); }
-
-    function seedUnitHeads() {
-      const presets = [
-        { user: 'qc_head', pass: '1234', name: 'رئیس کنترل کیفیت', role: 'head', unit: 'کنترل کیفیت', isAdmin: false },
-        { user: 'prod_head', pass: '1234', name: 'رئیس تولید', role: 'head', unit: 'تولید', isAdmin: false },
-        { user: 'wh_head', pass: '1234', name: 'رئیس انبارها', role: 'head', unit: 'انبارها', isAdmin: false },
-        { user: 'maint_head', pass: '1234', name: 'رئیس تعمیرات', role: 'head', unit: 'تعمیرات', isAdmin: false }
-      ];
-      let added = 0;
-      presets.forEach(p => {
-        if (!users.some(u => u.user === p.user)) { users.push(p); added++; }
-      });
-      saveUsers();
-      alert(added ? `${added} یوزر جدید اضافه شد (رمز پیش‌فرض: 1234).` : 'همه یوزرهای واحدها از قبل وجود دارند.');
-    }
-
-    function addUserAccount(e) { e.preventDefault(); users.push({ user: newUUser.value.trim(), pass: newUPass.value.trim(), name: newUName.value.trim(), role: 'head', unit: 'all', isAdmin: false }); newUUser.value = newUPass.value = newUName.value = ''; saveUsers(); }
-    function deleteUser(i) { users.splice(i, 1); saveUsers(); }
-    function openModal(id) { document.getElementById(id).classList.add('open'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-    function openPersonModal() { document.getElementById('personForm').reset(); document.getElementById('editPersonId').value = ''; openModal('personModal'); }
-    function editPerson(id) {
-      const p = personnel.find(x => x.id === id); if (!p) return;
-      editPersonId.value = p.id; pCode.value = p.code; pName.value = p.name; pGender.value = p.gender; pNationalId.value = p.nationalId || ''; pPhone.value = p.phone || ''; pUnit.value = p.unit; pRole.value = p.role; pHireDate.value = p.hireDate || ''; pEducation.value = p.education || 'دیپلم';
-      openModal('personModal');
-    }
-    document.getElementById('personForm').addEventListener('submit', e => {
+    /* Auth */
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      const payload = { code: pCode.value.trim(), name: pName.value.trim(), gender: pGender.value, nationalId: pNationalId.value.trim(), phone: pPhone.value.trim(), unit: pUnit.value, role: pRole.value.trim(), hireDate: pHireDate.value.trim(), education: pEducation.value };
-      if (editPersonId.value) { const i = personnel.findIndex(x => x.id === editPersonId.value); if (i > -1) personnel[i] = { ...personnel[i], ...payload }; }
-      else personnel.push({ id: Date.now().toString(), ...payload, skills: {}, approvedSkills: {}, evals: {}, logs: [] });
-      saveData(); closeModal('personModal');
+      const u = document.getElementById('loginUser').value.trim();
+      const p = document.getElementById('loginPass').value.trim();
+      const found = users.find(x => x.username === u && x.password === p);
+      if (!found) return showToast('نام کاربری یا رمز عبور اشتباه است.');
+      currentUser = found;
+      localStorage.setItem(KEYS.logged, JSON.stringify(found));
+      bootApp();
     });
-    function deletePerson(id) { if (confirm('حذف شود؟')) { personnel = personnel.filter(x => x.id !== id); saveData(); } }
-    function openProfile(id) { activePersonId = id; const p = personnel.find(x => x.id === id); if (p) document.getElementById('profileSkillUnitSelect').value = p.unit; renderProfileModal(); openModal('profileModal'); }
-    function switchProfileTab(t, btn) { ['info', 'skills', 'evals', 'logs'].forEach(x => document.getElementById('ptab-' + x).classList.add('hidden')); document.getElementById('ptab-' + t).classList.remove('hidden'); document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
-    function renderProfileModal() {
-      const p = personnel.find(x => x.id === activePersonId); if (!p) return;
-      document.getElementById('profName').textContent = p.name; document.getElementById('profMeta').textContent = `${p.code} | ${p.unit} | ${p.role}`;
-      document.getElementById('ptab-info').innerHTML = `<div class="form-grid" style="background:var(--bg-body); padding:16px; border-radius:12px;"><div><strong>کد ملی:</strong> ${p.nationalId || '-'}</div><div><strong>تماس:</strong> ${p.phone || '-'}</div><div><strong>تاریخ استخدام:</strong> ${p.hireDate || '-'}</div><div><strong>مدرک تحصیلی:</strong> ${p.education || '-'}</div></div>`;
-      renderProfileSkillsTab();
-      document.getElementById('profEvalAvgBadge').textContent = calcTotalEvalAvg(p) || '-';
-      document.getElementById('evalsHistoryBody').innerHTML = Object.keys(p.evals || {}).sort().reverse().map(y => { const o = p.evals[y]; return `<tr><td>${y}</td><td>${o.q1 ?? '-'}</td><td>${o.q2 ?? '-'}</td><td>${o.q3 ?? '-'}</td><td>${o.q4 ?? '-'}</td><td>${calcYearAvg(o) ?? '-'}</td><td><button class="btn btn-danger btn-sm" onclick="deleteEvalYear('${y}')">حذف</button></td></tr>`; }).join('');
-      document.getElementById('logsList').innerHTML = (p.logs || []).map((l, i) => `<div class="log-item"><div><span class="badge ${l.type === 'تشویق' ? 'badge-success' : 'badge-danger'}">${l.type}</span> <strong>${l.date}</strong><p>${l.desc}</p></div><div><strong>${l.points}</strong> <button class="btn btn-danger btn-sm" onclick="removeLog(${i})">حذف</button></div></div>`).join('');
+
+    function logout() {
+      localStorage.removeItem(KEYS.logged);
+      currentUser = null;
+      location.reload();
     }
-    function renderProfileSkillsTab() {
-      const p = personnel.find(x => x.id === activePersonId); if (!p) return;
-      const u = document.getElementById('profileSkillUnitSelect').value, isP = p.unit === u, sc = calcFinalSkillScore(p);
-      document.getElementById('profSkillTotalBadge').textContent = sc.final + ' / 100';
-      document.getElementById('profSkillFormulaHint').textContent = `پایه: ${sc.base} | اثر تشویق/توبیخ: ${sc.delta}`;
-      document.getElementById('skillMatrixContainer').innerHTML = (UNIT_SKILLS[u] || []).map(s => {
-        const k = `${u}::${s}`, v = Number((p.skills || {})[k]) || 0, app = isP ? true : !!(p.approvedSkills || {})[k];
-        return `<div class="skill-matrix-row ${isP ? 'primary-unit-row' : ''}"><div><strong>${s}</strong> ${isP ? '<span class="badge badge-info">واحد اصلی</span>' : `<label><input type="checkbox" ${app ? 'checked' : ''} onchange="toggleSkillApproval('${k}',this.checked)" /> تایید رئیس</label>`}</div><select onchange="updateSkillVal('${k}',this.value)">${SKILL_LEVELS.map(lv => `<option value="${lv.value}" ${v === lv.value ? 'selected' : ''}>${lv.label}</option>`).join('')}</select></div>`;
-      }).join('');
+
+    function bootApp() {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      document.getElementById('currentUserLabel').textContent = currentUser.username;
+      document.getElementById('currentRoleLabel').textContent = currentUser.role === 'admin' ? '(مدیر کل)' : `(رئیس ${currentUser.unit})`;
+      document.getElementById('wPrimary').value = weights.primary;
+      document.getElementById('wSecondary').value = weights.secondary;
+      document.getElementById('wEval').value = weights.evalWeight;
+      const savedCfg = localStorage.getItem(KEYS.fbConfig);
+      if (savedCfg) {
+        document.getElementById('firebaseConfigInput').value = savedCfg;
+        initFirebase(JSON.parse(savedCfg), false);
+      }
+      renderAll();
     }
-    function updateSkillVal(k, v) { const p = personnel.find(x => x.id === activePersonId); p.skills[k] = Number(v); saveData(); renderProfileSkillsTab(); }
-    function toggleSkillApproval(k, c) { const p = personnel.find(x => x.id === activePersonId); p.approvedSkills[k] = c; saveData(); renderProfileSkillsTab(); }
-    function saveQuarterlyEval(e) { e.preventDefault(); const p = personnel.find(x => x.id === activePersonId); p.evals[evalYear.value.trim()] = { q1: evalQ1.value === '' ? null : Number(evalQ1.value), q2: evalQ2.value === '' ? null : Number(evalQ2.value), q3: evalQ3.value === '' ? null : Number(evalQ3.value), q4: evalQ4.value === '' ? null : Number(evalQ4.value) }; saveData(); renderProfileModal(); }
-    function deleteEvalYear(y) { const p = personnel.find(x => x.id === activePersonId); delete p.evals[y]; saveData(); renderProfileModal(); }
-    function addLog(e) { e.preventDefault(); const p = personnel.find(x => x.id === activePersonId); p.logs.push({ type: logType.value, date: logDate.value.trim(), desc: logDesc.value.trim(), points: Number(logPoints.value) }); logDesc.value = ''; saveData(); renderProfileModal(); }
-    function removeLog(i) { const p = personnel.find(x => x.id === activePersonId); p.logs.splice(i, 1); saveData(); renderProfileModal(); }
-    function exportToExcel() {
-      const ws = XLSX.utils.json_to_sheet(personnel.map(p => ({ 'کد': p.code, 'نام': p.name, 'جنسیت': p.gender, 'واحد': p.unit, 'سمت': p.role, 'مدرک تحصیلی': p.education || '-', 'نمره نهایی مهارت': calcFinalSkillScore(p).final, 'میانگین ارزیابی': calcTotalEvalAvg(p) })));
-      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'نیروهای صف'); XLSX.writeFile(wb, 'Line_Staff_Report.xlsx');
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      if (window.innerWidth <= 900) toggleSidebar(false);
     }
-    function downloadBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ personnel, users, weightConfig }, null, 2)], { type: 'application/json' })); a.download = 'backup.json'; a.click(); }
-    function restoreBackup(e) { const r = new FileReader(); r.onload = ev => { const d = JSON.parse(ev.target.result); personnel = d.personnel || personnel; users = d.users || users; weightConfig = d.weightConfig || weightConfig; saveData(); saveUsers(); saveWeights(); }; r.readAsText(e.target.files[0]); }
+
+    function visiblePersonnel() {
+      if (!currentUser || currentUser.role === 'admin') return personnel;
+      return personnel.filter(p => p.unit === currentUser.unit);
+    }
+
+    function calcScore(p) {
+      const latestEval = p.evaluations?.length ? p.evaluations[p.evaluations.length - 1].score : 75;
+      const secSkill = p.secondaryApproved ? Number(p.secondarySkill || 0) : 0;
+      const delta = (p.logs || []).reduce((acc, l) => acc + (l.type === 'incentive' ? 5 : l.type === 'disciplinary' ? -8 : 0), 0);
+      const raw = Number(p.primarySkill || 0) * weights.primary + secSkill * weights.secondary + latestEval * weights.evalWeight + delta;
+      return Math.max(0, Math.min(100, Number(raw.toFixed(1))));
+    }
+
+    /* Personnel CRUD */
+    document.getElementById('personForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('personId').value || String(Date.now());
+      const existing = personnel.find(x => x.id === id);
+      const item = {
+        id,
+        name: document.getElementById('pName').value.trim(),
+        unit: document.getElementById('pUnit').value,
+        gender: document.getElementById('pGender').value,
+        primarySkill: Number(document.getElementById('pPrimarySkill').value || 0),
+        secondarySkill: Number(document.getElementById('pSecondarySkill').value || 0),
+        secondaryApproved: document.getElementById('pSecondaryApproved').value === 'true',
+        evaluations: existing?.evaluations || [],
+        logs: existing?.logs || []
+      };
+      if (existing) personnel = personnel.map(x => x.id === id ? item : x);
+      else personnel.push(item);
+      saveLocal();
+      resetPersonForm();
+      renderAll();
+      showToast('پرسنل ذخیره شد.');
+    });
+
+    function editPerson(id) {
+      const p = personnel.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('personId').value = p.id;
+      document.getElementById('pName').value = p.name;
+      document.getElementById('pUnit').value = p.unit;
+      document.getElementById('pGender').value = p.gender;
+      document.getElementById('pPrimarySkill').value = p.primarySkill;
+      document.getElementById('pSecondarySkill').value = p.secondarySkill;
+      document.getElementById('pSecondaryApproved').value = String(p.secondaryApproved);
+      switchTab('personnel');
+    }
+
+    function deletePerson(id) {
+      personnel = personnel.filter(x => x.id !== id);
+      saveLocal();
+      renderAll();
+      showToast('حذف شد.');
+    }
+
+    function resetPersonForm() {
+      document.getElementById('personForm').reset();
+      document.getElementById('personId').value = '';
+    }
+
+    /* Evaluations */
+    document.getElementById('evalForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('evalPerson').value;
+      const p = personnel.find(x => x.id === id);
+      if (!p) return;
+      p.evaluations = p.evaluations || [];
+      p.evaluations.push({
+        quarter: document.getElementById('evalQuarter').value,
+        score: Number(document.getElementById('evalScore').value || 0),
+        date: new Date().toISOString().slice(0, 10)
+      });
+      const type = document.getElementById('logType').value;
+      if (type !== 'none') {
+        p.logs = p.logs || [];
+        p.logs.push({ type, note: document.getElementById('logNote').value.trim(), date: new Date().toISOString().slice(0, 10) });
+      }
+      saveLocal();
+      renderAll();
+      showToast('ارزیابی ثبت شد.');
+    });
+
+    function saveWeights() {
+      weights = {
+        primary: Number(document.getElementById('wPrimary').value || 0.5),
+        secondary: Number(document.getElementById('wSecondary').value || 0.2),
+        evalWeight: Number(document.getElementById('wEval').value || 0.3)
+      };
+      saveLocal();
+      renderAll();
+      showToast('وزن‌ها ذخیره شدند.');
+    }
+
+    function createDefaultUnitUsers() {
+      const presets = [
+        { username: 'qc_head', password: '123', role: 'head', unit: 'QC' },
+        { username: 'prod_head', password: '123', role: 'head', unit: 'Production' },
+        { username: 'wh_head', password: '123', role: 'head', unit: 'Warehouse' },
+        { username: 'maint_head', password: '123', role: 'head', unit: 'Maintenance' }
+      ];
+      presets.forEach(pr => {
+        if (!users.some(u => u.username === pr.username)) users.push(pr);
+      });
+      saveLocal();
+      renderUsers();
+      showToast('یوزرهای ۴ واحد ساخته شدند.');
+    }
+
+    function renderUsers() {
+      document.getElementById('usersTbody').innerHTML = users.map(u => `
+        <tr><td>${u.username}</td><td>${u.role}</td><td>${u.unit}</td></tr>
+      `).join('');
+    }
+
+    function renderAll() {
+      const rows = visiblePersonnel();
+      document.getElementById('personnelTbody').innerHTML = rows.map(p => `
+        <tr>
+          <td>${p.name}</td>
+          <td>${p.unit}</td>
+          <td>${p.gender}</td>
+          <td>${p.primarySkill}</td>
+          <td>${p.secondarySkill} ${p.secondaryApproved ? '✓' : '(تایید نشده)'}</td>
+          <td><strong>${calcScore(p)}</strong></td>
+          <td>
+            <button class="btn btn-ghost" onclick="editPerson('${p.id}')">ویرایش</button>
+            <button class="btn btn-danger" onclick="deletePerson('${p.id}')">حذف</button>
+          </td>
+        </tr>
+      `).join('');
+
+      document.getElementById('evalPerson').innerHTML = rows.map(p => `<option value="${p.id}">${p.name} (${p.unit})</option>`).join('');
+
+      const totalLogs = rows.reduce((s, p) => s + (p.logs?.length || 0), 0);
+      const avg = rows.length ? (rows.reduce((s, p) => s + calcScore(p), 0) / rows.length).toFixed(1) : 0;
+      document.getElementById('kpiTotal').textContent = rows.length;
+      document.getElementById('kpiAvgScore').textContent = avg;
+      document.getElementById('kpiLogs').textContent = totalLogs;
+
+      renderUsers();
+      renderCharts(rows);
+    }
+
+    function renderCharts(rows) {
+      const units = ['QC', 'Production', 'Warehouse', 'Maintenance'];
+      const unitCounts = units.map(u => rows.filter(r => r.unit === u).length);
+      const maleCount = rows.filter(r => r.gender === 'مرد').length;
+      const femaleCount = rows.filter(r => r.gender === 'زن').length;
+
+      unitChartInstance?.destroy();
+      genderChartInstance?.destroy();
+
+      unitChartInstance = new Chart(document.getElementById('unitChart'), {
+        type: 'bar',
+        data: { labels: units, datasets: [{ label: 'تعداد', data: unitCounts, backgroundColor: '#38bdf8' }] }
+      });
+      genderChartInstance = new Chart(document.getElementById('genderChart'), {
+        type: 'doughnut',
+        data: { labels: ['مرد', 'زن'], datasets: [{ data: [maleCount, femaleCount], backgroundColor: ['#0284c7', '#f59e0b'] }] }
+      });
+    }
+
+    /* Firebase Firestore */
+    function initFirebase(cfg, notify = true) {
+      if (!firebase.apps.length) firebase.initializeApp(cfg);
+      db = firebase.firestore();
+      const status = document.getElementById('cloudStatus');
+      status.textContent = 'آنلاین (Firestore)';
+      status.className = 'status-pill status-online';
+
+      const col = db.collection('staff_system');
+      col.doc('personnel_data').onSnapshot(doc => {
+        if (doc.exists && Array.isArray(doc.data().items)) {
+          personnel = doc.data().items;
+          saveLocal();
+          renderAll();
+        }
+      });
+      col.doc('weights_data').onSnapshot(doc => {
+        if (doc.exists) {
+          weights = { ...DEFAULT_WEIGHTS, ...doc.data() };
+          saveLocal();
+          renderAll();
+        }
+      });
+      col.doc('users_data').onSnapshot(doc => {
+        if (doc.exists && Array.isArray(doc.data().items) && doc.data().items.length) {
+          users = doc.data().items;
+          saveLocal();
+          renderUsers();
+        }
+      });
+      if (notify) showToast('اتصال آنلاین برقرار شد.');
+    }
+
+    function saveAndConnectFirebase() {
+      try {
+        const raw = document.getElementById('firebaseConfigInput').value.trim();
+        const cfg = JSON.parse(raw);
+        localStorage.setItem(KEYS.fbConfig, JSON.stringify(cfg));
+        initFirebase(cfg, true);
+      } catch {
+        showToast('فرمت JSON تنظیمات نامعتبر است.');
+      }
+    }
+
+    async function pushAllToCloud() {
+      if (!db) return showToast('ابتدا اتصال Firebase را ذخیره کنید.');
+      const col = db.collection('staff_system');
+      await col.doc('personnel_data').set({ items: personnel, updatedAt: Date.now() });
+      await col.doc('weights_data').set({ ...weights, updatedAt: Date.now() });
+      await col.doc('users_data').set({ items: users, updatedAt: Date.now() });
+      showToast('همه داده‌ها به ابر ارسال شدند.');
+    }
+
+    function clearFirebaseConfig() {
+      localStorage.removeItem(KEYS.fbConfig);
+      db = null;
+      const status = document.getElementById('cloudStatus');
+      status.textContent = 'آفلاین (محلی)';
+      status.className = 'status-pill status-offline';
+      showToast('تنظیمات ابری پاک شد.');
+    }
+
+    function exportExcel() {
+      const data = visiblePersonnel().map(p => ({
+        نام: p.name,
+        واحد: p.unit,
+        جنسیت: p.gender,
+        مهارت_اصلی: p.primarySkill,
+        مهارت_فرعی: p.secondarySkill,
+        تایید_مهارت_فرعی: p.secondaryApproved ? 'بله' : 'خیر',
+        امتیاز_نهایی: calcScore(p)
+      }));
+      const ws = XLSX.utils.json_to_sheet(data);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Personnel');
+      XLSX.writeFile(wb, 'qc-personnel.xlsx');
+    }
+
+    if (currentUser) bootApp();
   </script>
 </body>
 </html>
