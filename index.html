@@ -16,8 +16,8 @@
                  radial-gradient(circle at 88% 18%, rgba(14, 165, 233, 0.11), transparent 40%),
                  #070d19;
       --panel: #0d1626;
-      --card: rgba(19, 32, 54, 0.88);
-      --card-hover: rgba(25, 42, 70, 0.96);
+      --card: rgba(19, 32, 54, 0.9);
+      --card-hover: rgba(25, 42, 70, 0.97);
       --border: rgba(148, 163, 184, 0.18);
       --text: #f8fafc;
       --muted: #94a3b8;
@@ -28,7 +28,7 @@
       --danger: #ef4444;
       --warning: #f59e0b;
       --overlay-bg: rgba(2, 6, 23, 0.68);
-      --topbar-bg: rgba(7, 13, 25, 0.78);
+      --topbar-bg: rgba(7, 13, 25, 0.8);
       --shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
       --chart-bar: #38bdf8;
       --chart-d1: #0284c7;
@@ -42,8 +42,8 @@
                  radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.11), transparent 42%),
                  #05110e;
       --panel: #091a16;
-      --card: rgba(15, 39, 33, 0.9);
-      --card-hover: rgba(20, 52, 44, 0.96);
+      --card: rgba(15, 39, 33, 0.92);
+      --card-hover: rgba(20, 52, 44, 0.98);
       --border: rgba(110, 231, 183, 0.18);
       --text: #ecfdf5;
       --muted: #86efac;
@@ -68,7 +68,7 @@
                  radial-gradient(circle at 90% 16%, rgba(245, 158, 11, 0.12), transparent 40%),
                  #120c08;
       --panel: #1a120d;
-      --card: rgba(36, 26, 19, 0.92);
+      --card: rgba(36, 26, 19, 0.93);
       --card-hover: rgba(48, 35, 25, 0.98);
       --border: rgba(253, 186, 116, 0.2);
       --text: #fff7ed;
@@ -94,7 +94,7 @@
                  radial-gradient(circle at 90% 14%, rgba(14, 165, 233, 0.08), transparent 42%),
                  #eef2f7;
       --panel: #ffffff;
-      --card: rgba(255, 255, 255, 0.95);
+      --card: rgba(255, 255, 255, 0.96);
       --card-hover: #ffffff;
       --border: rgba(15, 23, 42, 0.12);
       --text: #0f172a;
@@ -126,154 +126,50 @@
     button, input, select, textarea { font-family: inherit; }
     .hidden { display: none !important; }
 
-    /* Login */
-    .login-wrap {
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-    }
+    .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
     .login-card {
-      width: 100%;
-      max-width: 400px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 26px;
-      box-shadow: var(--shadow), 0 0 0 1px var(--accent-glow);
+      width: 100%; max-width: 400px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 26px; box-shadow: var(--shadow), 0 0 0 1px var(--accent-glow);
       backdrop-filter: blur(12px);
     }
     .login-card h1 { margin: 0 0 6px; font-size: 1.3rem; }
     .login-card p { margin: 0 0 18px; color: var(--muted); font-size: .9rem; }
 
-    /* Layout */
-    .app-shell {
-      display: flex;
-      min-height: 100vh;
-      position: relative;
-      overflow-x: hidden;
-    }
+    .app-shell { display: flex; min-height: 100vh; position: relative; overflow-x: hidden; }
     .sidebar {
-      width: var(--sidebar-w);
-      flex-shrink: 0;
-      background: var(--panel);
-      border-left: 1px solid var(--border);
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      position: fixed;
-      top: 0;
-      bottom: 0;
-      right: 0;
-      z-index: 1000;
-      transform: translateX(0);
-      transition: transform .25s ease;
-      box-shadow: var(--shadow);
+      width: var(--sidebar-w); flex-shrink: 0; background: var(--panel);
+      border-left: 1px solid var(--border); padding: 16px; display: flex; flex-direction: column;
+      gap: 8px; position: fixed; top: 0; bottom: 0; right: 0; z-index: 1000;
+      transform: translateX(0); transition: transform .25s ease; box-shadow: var(--shadow);
     }
     .sidebar.is-closed { transform: translateX(100%); }
-    .sidebar-brand {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 6px;
-    }
+    .sidebar-brand { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 6px; }
     .nav-btn {
-      width: 100%;
-      text-align: right;
-      background: transparent;
-      color: var(--text);
-      border: 1px solid transparent;
-      border-radius: 12px;
-      padding: 10px 13px;
-      cursor: pointer;
-      font-size: .92rem;
-      transition: all .18s ease;
+      width: 100%; text-align: right; background: transparent; color: var(--text);
+      border: 1px solid transparent; border-radius: 12px; padding: 10px 13px; cursor: pointer;
+      font-size: .92rem; transition: all .18s ease;
     }
-    .nav-btn:hover, .nav-btn.active {
-      background: var(--card);
-      border-color: var(--primary);
-      color: var(--primary);
-      box-shadow: 0 0 0 3px var(--accent-glow);
-    }
-    .sidebar-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: var(--overlay-bg);
-      z-index: 990;
-      backdrop-filter: blur(2px);
-    }
+    .nav-btn:hover, .nav-btn.active { background: var(--card); border-color: var(--primary); color: var(--primary); box-shadow: 0 0 0 3px var(--accent-glow); }
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: var(--overlay-bg); z-index: 990; backdrop-filter: blur(2px); }
     .sidebar-overlay.is-open { display: block; }
 
-    .main-area {
-      flex: 1;
-      margin-right: var(--sidebar-w);
-      min-width: 0;
-      transition: margin-right .25s ease;
-    }
+    .main-area { flex: 1; margin-right: var(--sidebar-w); min-width: 0; transition: margin-right .25s ease; }
     .app-shell.sidebar-collapsed .main-area { margin-right: 0; }
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 500;
-      background: var(--topbar-bg);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
+      position: sticky; top: 0; z-index: 500; background: var(--topbar-bg);
+      backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 12px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
     .topbar-left { display: flex; align-items: center; gap: 10px; }
     .hamburger-btn {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      font-size: 1.25rem;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
+      width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 1.25rem; cursor: pointer; display: grid; place-items: center;
     }
     .hamburger-btn:hover { border-color: var(--primary); }
-    .theme-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 4px 10px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: var(--panel);
-    }
-    .theme-dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background: var(--primary);
-      box-shadow: 0 0 10px var(--primary);
-    }
-    .theme-select {
-      border: none;
-      background: transparent;
-      color: var(--text);
-      font-size: .84rem;
-      cursor: pointer;
-      outline: none;
-    }
-    .status-pill {
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: .8rem;
-      border: 1px solid var(--border);
-      background: var(--panel);
-    }
+    .theme-chip { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 11px; border: 1px solid var(--border); background: var(--panel); }
+    .theme-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 10px var(--primary); }
+    .theme-select { border: none; background: transparent; color: var(--text); font-size: .84rem; cursor: pointer; outline: none; }
+    .status-pill { padding: 5px 11px; border-radius: 999px; font-size: .8rem; border: 1px solid var(--border); background: var(--panel); }
     .status-online { color: var(--success); border-color: var(--success); }
     .status-offline { color: var(--warning); border-color: var(--warning); }
 
@@ -281,44 +177,24 @@
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 14px; margin-bottom: 18px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 18px; }
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
-      margin-bottom: 16px;
-      box-shadow: var(--shadow);
-      transition: transform .18s ease, background .18s ease;
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 18px; margin-bottom: 16px; box-shadow: var(--shadow); transition: transform .18s ease, background .18s ease;
     }
     .card:hover { background: var(--card-hover); }
     .kpi-num { font-size: 1.85rem; font-weight: 700; color: var(--primary); margin-top: 4px; }
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: .84rem; color: var(--muted); margin-bottom: 5px; }
     .field input, .field select, .field textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      color: var(--text);
-      outline: none;
+      width: 100%; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--panel); color: var(--text); outline: none;
     }
-    .field input:focus, .field select:focus, .field textarea:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px var(--accent-glow);
-    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--accent-glow); }
     .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .btn {
-      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-      color: #fff;
-      border: none;
-      border-radius: 11px;
-      padding: 9px 15px;
-      cursor: pointer;
-      font-size: .88rem;
-      font-weight: 600;
-      transition: transform .14s ease, opacity .14s ease;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff;
+      border: none; border-radius: 11px; padding: 9px 15px; cursor: pointer; font-size: .88rem; font-weight: 600;
     }
-    .btn:hover { opacity: .94; transform: translateY(-1px); }
+    .btn:hover { opacity: .94; }
     .btn-ghost { background: var(--panel); border: 1px solid var(--border); color: var(--text); }
     .btn-success { background: linear-gradient(135deg, #15803d, #22c55e); }
     .btn-danger { background: linear-gradient(135deg, #b91c1c, #ef4444); }
@@ -327,25 +203,12 @@
     table { width: 100%; border-collapse: collapse; font-size: .88rem; }
     th, td { border-bottom: 1px solid var(--border); padding: 10px 11px; text-align: right; white-space: nowrap; }
     th { color: var(--muted); font-weight: 600; }
-    code.pass-mask {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      padding: 2px 7px;
-      border-radius: 7px;
-      font-family: monospace;
-    }
+    code.hash-badge { background: var(--panel); border: 1px solid var(--border); padding: 2px 7px; border-radius: 7px; font-family: monospace; font-size: .78rem; }
 
     .toast {
-      position: fixed;
-      bottom: 18px;
-      left: 18px;
-      background: var(--panel);
-      border: 1px solid var(--primary);
-      color: var(--text);
-      padding: 11px 16px;
-      border-radius: 12px;
-      z-index: 2000;
-      box-shadow: var(--shadow);
+      position: fixed; bottom: 18px; left: 18px; background: var(--panel);
+      border: 1px solid var(--primary); color: var(--text); padding: 11px 16px;
+      border-radius: 12px; z-index: 2000; box-shadow: var(--shadow);
     }
 
     @media (max-width: 900px) {
@@ -357,7 +220,6 @@
 </head>
 <body>
 
-  <!-- Login View -->
   <section id="loginView" class="login-wrap">
     <div class="login-card">
       <h1>ورود به سامانه نیروهای صف</h1>
@@ -376,7 +238,6 @@
     </div>
   </section>
 
-  <!-- App Shell -->
   <div id="appShell" class="app-shell hidden">
     <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar(false)"></div>
 
@@ -421,7 +282,6 @@
       </header>
 
       <main class="content">
-        <!-- Dashboard -->
         <section id="tab-dashboard" class="tab-panel">
           <div class="grid-4">
             <div class="card"><div style="color:var(--muted)">کل پرسنل</div><div id="kpiTotal" class="kpi-num">0</div></div>
@@ -435,7 +295,6 @@
           </div>
         </section>
 
-        <!-- Personnel -->
         <section id="tab-personnel" class="tab-panel hidden">
           <div class="card">
             <h3>ثبت / ویرایش پرسنل صف</h3>
@@ -477,7 +336,6 @@
           </div>
         </section>
 
-        <!-- Evaluations & Logs -->
         <section id="tab-evaluations" class="tab-panel hidden">
           <div class="card">
             <h3>ثبت ارزیابی فصلی و تشویقی/انضباطی</h3>
@@ -498,7 +356,6 @@
           </div>
         </section>
 
-        <!-- Weights -->
         <section id="tab-weights" class="tab-panel hidden">
           <div class="card">
             <h3>تنظیم وزن مهارت‌ها و ارزیابی</h3>
@@ -511,13 +368,12 @@
           </div>
         </section>
 
-        <!-- Users -->
         <section id="tab-users" class="tab-panel hidden">
           <div class="card">
             <h3>تعریف و مدیریت کاربران (مدیر کل و رؤسا)</h3>
             <form id="userForm" class="grid-4" style="margin-bottom:14px">
               <div class="field"><label>نام کاربری</label><input id="uUsername" required placeholder="مثلاً qc_lead" /></div>
-              <div class="field"><label>رمز عبور</label><input id="uPassword" type="text" required placeholder="مثلاً 1234" /></div>
+              <div class="field"><label>رمز عبور جدید / فعلی</label><input id="uPassword" type="password" placeholder="برای ویرایش خالی بگذارید" /></div>
               <div class="field">
                 <label>نقش</label>
                 <select id="uRole" onchange="syncUserUnitField()">
@@ -539,13 +395,13 @@
                 <button class="btn" type="submit">ذخیره / بروزرسانی کاربر</button>
                 <button class="btn btn-ghost" type="button" onclick="resetUserForm()">پاک کردن</button>
                 <button class="btn btn-success" type="button" onclick="createDefaultUnitUsers()">ساخت خودکار یوزرهای ۴ واحد</button>
-                <button class="btn btn-ghost" type="button" onclick="togglePasswordVisibility()">نمایش / مخفی‌سازی رمزها</button>
+                <button class="btn btn-ghost" type="button" onclick="syncUsersToCloud()">همگام‌سازی کاربران با ابر</button>
               </div>
             </form>
             <div class="table-wrap">
               <table>
                 <thead>
-                  <tr><th>نام کاربری</th><th>رمز عبور</th><th>نقش</th><th>واحد مجاز</th><th>عملیات</th></tr>
+                  <tr><th>نام کاربری</th><th>وضعیت رمز</th><th>نقش</th><th>واحد مجاز</th><th>عملیات</th></tr>
                 </thead>
                 <tbody id="usersTbody"></tbody>
               </table>
@@ -553,13 +409,12 @@
           </div>
         </section>
 
-        <!-- Cloud -->
         <section id="tab-cloud" class="tab-panel hidden">
           <div class="card">
             <h3>اتصال به Firebase Firestore (کالکشن staff_system)</h3>
             <div class="field">
               <label>تنظیمات firebaseConfig (JSON استاندارد یا خروجی Firebase)</label>
-              <textarea id="firebaseConfigInput" rows="7" placeholder='{"apiKey":"...","authDomain":"...","projectId":"amc-qc","storageBucket":"...","messagingSenderId":"...","appId":"..."}'></textarea>
+              <textarea id="firebaseConfigInput" rows="7"></textarea>
             </div>
             <div class="row">
               <button class="btn" onclick="saveAndConnectFirebase()">ذخیره و اتصال آنلاین</button>
@@ -576,12 +431,11 @@
 
   <script>
     const THEMES = ['ocean', 'emerald', 'amber', 'light'];
-
     const KEYS = {
-      users: 'qc_users_v2',
-      logged: 'qc_logged_v2',
-      personnel: 'qc_personnel_v2',
-      weights: 'qc_weights_v2',
+      users: 'qc_users_v3',
+      logged: 'qc_logged_v3',
+      personnel: 'qc_personnel_v3',
+      weights: 'qc_weights_v3',
       fbConfig: 'qc_fb_config_v2',
       theme: 'qc_theme_v1'
     };
@@ -596,28 +450,29 @@
       measurementId: "G-6ECG1HXRC7"
     };
 
-    const DEFAULT_USERS = [
-      { username: 'admin', password: '1234', role: 'admin', unit: 'ALL' }
-    ];
-
     const DEFAULT_WEIGHTS = { primary: 0.5, secondary: 0.2, evalWeight: 0.3 };
 
-    let users = loadJSON(KEYS.users, DEFAULT_USERS);
+    let users = [];
     let currentUser = loadJSON(KEYS.logged, null);
     let personnel = loadJSON(KEYS.personnel, []);
     let weights = loadJSON(KEYS.weights, DEFAULT_WEIGHTS);
-    let showPasswords = false;
+    let editingUsername = null;
+    let lastCloudSyncAt = { personnel: 0, weights: 0, users: 0 };
     let db = null;
     let fbApp = null;
     let unitChartInstance = null;
     let genderChartInstance = null;
 
+    function cloneFallback(fallback) {
+      return JSON.parse(JSON.stringify(fallback));
+    }
+
     function loadJSON(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : structuredClone(fallback);
+        return raw ? JSON.parse(raw) : cloneFallback(fallback);
       } catch {
-        return structuredClone(fallback);
+        return cloneFallback(fallback);
       }
     }
 
@@ -625,6 +480,23 @@
       localStorage.setItem(KEYS.users, JSON.stringify(users));
       localStorage.setItem(KEYS.personnel, JSON.stringify(personnel));
       localStorage.setItem(KEYS.weights, JSON.stringify(weights));
+    }
+
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(text)));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function ensureDefaultUsers() {
+      const stored = loadJSON(KEYS.users, null);
+      if (Array.isArray(stored) && stored.length) {
+        users = stored;
+        return;
+      }
+      users = [
+        { username: 'admin', passwordHash: await sha256Hex('1234'), role: 'admin', unit: 'ALL', updatedAt: 0 }
+      ];
+      saveLocal();
     }
 
     function showToast(msg) {
@@ -644,7 +516,6 @@
       if (currentUser) renderCharts(visiblePersonnel());
     }
 
-    /* Sidebar toggle (fixed RTL open/close) */
     function toggleSidebar(forceState) {
       const sidebar = document.getElementById('sidebar');
       const overlay = document.getElementById('sidebarOverlay');
@@ -670,14 +541,16 @@
     });
 
     /* Auth */
-    document.getElementById('loginForm').addEventListener('submit', (e) => {
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      await ensureDefaultUsers();
       const u = document.getElementById('loginUser').value.trim();
-      const p = document.getElementById('loginPass').value.trim();
-      const found = users.find(x => x.username === u && x.password === p);
+      const p = document.getElementById('loginPass').value;
+      const hash = await sha256Hex(p);
+      const found = users.find(x => x.username === u && x.passwordHash === hash);
       if (!found) return showToast('نام کاربری یا رمز عبور اشتباه است.');
-      currentUser = found;
-      localStorage.setItem(KEYS.logged, JSON.stringify(found));
+      currentUser = { username: found.username, role: found.role, unit: found.unit };
+      localStorage.setItem(KEYS.logged, JSON.stringify(currentUser));
       bootApp();
     });
 
@@ -752,25 +625,28 @@
       showToast('پرسنل ذخیره شد.');
     });
 
-    function editPerson(id) {
-      const p = personnel.find(x => x.id === id);
-      if (!p) return;
-      document.getElementById('personId').value = p.id;
-      document.getElementById('pName').value = p.name;
-      document.getElementById('pUnit').value = p.unit;
-      document.getElementById('pGender').value = p.gender;
-      document.getElementById('pPrimarySkill').value = p.primarySkill;
-      document.getElementById('pSecondarySkill').value = p.secondarySkill;
-      document.getElementById('pSecondaryApproved').value = String(p.secondaryApproved);
-      switchTab('personnel');
-    }
-
-    function deletePerson(id) {
-      personnel = personnel.filter(x => x.id !== id);
-      saveLocal();
-      renderAll();
-      showToast('حذف شد.');
-    }
+    document.getElementById('personnelTbody').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      if (btn.dataset.action === 'edit') {
+        const p = personnel.find(x => x.id === id);
+        if (!p) return;
+        document.getElementById('personId').value = p.id;
+        document.getElementById('pName').value = p.name;
+        document.getElementById('pUnit').value = p.unit;
+        document.getElementById('pGender').value = p.gender;
+        document.getElementById('pPrimarySkill').value = p.primarySkill;
+        document.getElementById('pSecondarySkill').value = p.secondarySkill;
+        document.getElementById('pSecondaryApproved').value = String(p.secondaryApproved);
+        switchTab('personnel');
+      } else if (btn.dataset.action === 'delete') {
+        personnel = personnel.filter(x => x.id !== id);
+        saveLocal();
+        renderAll();
+        showToast('حذف شد.');
+      }
+    });
 
     function resetPersonForm() {
       document.getElementById('personForm').reset();
@@ -823,68 +699,80 @@
       }
     }
 
-    document.getElementById('userForm').addEventListener('submit', (e) => {
+    document.getElementById('userForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const username = document.getElementById('uUsername').value.trim();
-      const password = document.getElementById('uPassword').value.trim();
+      const rawPass = document.getElementById('uPassword').value;
       const role = document.getElementById('uRole').value;
       const unit = role === 'admin' ? 'ALL' : document.getElementById('uUnit').value;
-      if (!username || !password) return;
+      if (!username) return;
 
-      const entry = { username, password, role, unit };
-      const idx = users.findIndex(u => u.username === username);
-      if (idx >= 0) users[idx] = entry;
-      else users.push(entry);
+      const existing = users.find(u => u.username === username || u.username === editingUsername);
+      if (!rawPass && !existing) return showToast('برای کاربر جدید رمز عبور وارد کنید.');
 
-      if (currentUser && currentUser.username === username) {
-        currentUser = entry;
-        localStorage.setItem(KEYS.logged, JSON.stringify(entry));
+      const passwordHash = rawPass ? await sha256Hex(rawPass) : existing.passwordHash;
+      const entry = { username, passwordHash, role, unit, updatedAt: Date.now() };
+
+      if (editingUsername) {
+        users = users.map(u => u.username === editingUsername ? entry : u);
+      } else if (existing) {
+        users = users.map(u => u.username === username ? entry : u);
+      } else {
+        users.push(entry);
+      }
+
+      if (currentUser && (currentUser.username === editingUsername || currentUser.username === username)) {
+        currentUser = { username, role, unit };
+        localStorage.setItem(KEYS.logged, JSON.stringify(currentUser));
+        document.getElementById('currentUserLabel').textContent = username;
       }
 
       saveLocal();
       renderUsers();
       resetUserForm();
-      showToast('کاربر ذخیره شد. برای همگام‌سازی، ارسال به ابر را بزنید.');
+      showToast('کاربر ذخیره شد.');
     });
 
-    function editUser(username) {
-      const u = users.find(x => x.username === username);
-      if (!u) return;
-      document.getElementById('uUsername').value = u.username;
-      document.getElementById('uPassword').value = u.password;
-      document.getElementById('uRole').value = u.role;
-      syncUserUnitField();
-      document.getElementById('uUnit').value = u.unit || 'ALL';
-    }
-
-    function deleteUser(username) {
-      if (username === 'admin') return showToast('حساب admin اصلی قابل حذف نیست.');
-      users = users.filter(u => u.username !== username);
-      saveLocal();
-      renderUsers();
-      showToast('کاربر حذف شد.');
-    }
+    document.getElementById('usersTbody').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const username = btn.dataset.username;
+      if (btn.dataset.action === 'edit') {
+        const u = users.find(x => x.username === username);
+        if (!u) return;
+        editingUsername = u.username;
+        document.getElementById('uUsername').value = u.username;
+        document.getElementById('uPassword').value = '';
+        document.getElementById('uRole').value = u.role;
+        syncUserUnitField();
+        document.getElementById('uUnit').value = u.unit || 'ALL';
+      } else if (btn.dataset.action === 'delete') {
+        if (username === 'admin') return showToast('حساب admin اصلی قابل حذف نیست.');
+        users = users.filter(u => u.username !== username);
+        saveLocal();
+        renderUsers();
+        showToast('کاربر حذف شد.');
+      }
+    });
 
     function resetUserForm() {
+      editingUsername = null;
       document.getElementById('userForm').reset();
       syncUserUnitField();
     }
 
-    function togglePasswordVisibility() {
-      showPasswords = !showPasswords;
-      renderUsers();
-    }
-
-    function createDefaultUnitUsers() {
+    async function createDefaultUnitUsers() {
       const presets = [
-        { username: 'qc_head', password: '123', role: 'head', unit: 'QC' },
-        { username: 'prod_head', password: '123', role: 'head', unit: 'Production' },
-        { username: 'wh_head', password: '123', role: 'head', unit: 'Warehouse' },
-        { username: 'maint_head', password: '123', role: 'head', unit: 'Maintenance' }
+        { username: 'qc_head', pass: '123', role: 'head', unit: 'QC' },
+        { username: 'prod_head', pass: '123', role: 'head', unit: 'Production' },
+        { username: 'wh_head', pass: '123', role: 'head', unit: 'Warehouse' },
+        { username: 'maint_head', pass: '123', role: 'head', unit: 'Maintenance' }
       ];
-      presets.forEach(pr => {
-        if (!users.some(u => u.username === pr.username)) users.push(pr);
-      });
+      for (const pr of presets) {
+        if (!users.some(u => u.username === pr.username)) {
+          users.push({ username: pr.username, passwordHash: await sha256Hex(pr.pass), role: pr.role, unit: pr.unit, updatedAt: Date.now() });
+        }
+      }
       saveLocal();
       renderUsers();
       showToast('یوزرهای ۴ واحد ساخته شدند.');
@@ -893,36 +781,40 @@
     function renderUsers() {
       document.getElementById('usersTbody').innerHTML = users.map(u => `
         <tr>
-          <td>${u.username}</td>
-          <td><code class="pass-mask">${showPasswords ? u.password : '••••'}</code></td>
-          <td>${u.role}</td>
-          <td>${u.unit}</td>
+          <td>${escapeHtml(u.username)}</td>
+          <td><code class="hash-badge">SHA-256</code></td>
+          <td>${escapeHtml(u.role)}</td>
+          <td>${escapeHtml(u.unit)}</td>
           <td>
-            <button class="btn btn-ghost" onclick="editUser('${u.username}')">ویرایش</button>
-            ${u.username !== 'admin' ? `<button class="btn btn-danger" onclick="deleteUser('${u.username}')">حذف</button>` : ''}
+            <button type="button" class="btn btn-ghost" data-action="edit" data-username="${escapeHtml(u.username)}">ویرایش</button>
+            ${u.username !== 'admin' ? `<button type="button" class="btn btn-danger" data-action="delete" data-username="${escapeHtml(u.username)}">حذف</button>` : ''}
           </td>
         </tr>
       `).join('');
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
     function renderAll() {
       const rows = visiblePersonnel();
       document.getElementById('personnelTbody').innerHTML = rows.map(p => `
         <tr>
-          <td>${p.name}</td>
-          <td>${p.unit}</td>
-          <td>${p.gender}</td>
+          <td>${escapeHtml(p.name)}</td>
+          <td>${escapeHtml(p.unit)}</td>
+          <td>${escapeHtml(p.gender)}</td>
           <td>${p.primarySkill}</td>
           <td>${p.secondarySkill} ${p.secondaryApproved ? '✓' : '(تایید نشده)'}</td>
           <td><strong>${calcScore(p)}</strong></td>
           <td>
-            <button class="btn btn-ghost" onclick="editPerson('${p.id}')">ویرایش</button>
-            <button class="btn btn-danger" onclick="deletePerson('${p.id}')">حذف</button>
+            <button type="button" class="btn btn-ghost" data-action="edit" data-id="${escapeHtml(p.id)}">ویرایش</button>
+            <button type="button" class="btn btn-danger" data-action="delete" data-id="${escapeHtml(p.id)}">حذف</button>
           </td>
         </tr>
       `).join('');
 
-      document.getElementById('evalPerson').innerHTML = rows.map(p => `<option value="${p.id}">${p.name} (${p.unit})</option>`).join('');
+      document.getElementById('evalPerson').innerHTML = rows.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${escapeHtml(p.unit)})</option>`).join('');
 
       const totalLogs = rows.reduce((s, p) => s + (p.logs?.length || 0), 0);
       const avg = rows.length ? (rows.reduce((s, p) => s + calcScore(p), 0) / rows.length).toFixed(1) : 0;
@@ -971,9 +863,7 @@
       const lastBrace = text.lastIndexOf('}');
       if (firstBrace !== -1 && lastBrace !== -1) text = text.slice(firstBrace, lastBrace + 1);
       text = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/,\s*([}\]])/g, '$1');
-      try {
-        return JSON.parse(text);
-      } catch {
+      try { return JSON.parse(text); } catch {
         const jsonLike = text
           .replace(/([{,]\s*)([A-Za-z0-9_-]+)\s*:/g, '$1"$2":')
           .replace(/'([^'\\]*(\\.[^'\\]*)*)'/g, '"$1"')
@@ -988,60 +878,46 @@
         const appName = 'qc_personal_' + cfg.projectId;
         fbApp = firebase.apps.find(a => a.name === appName) || firebase.initializeApp(cfg, appName);
         db = fbApp.firestore();
-
         const col = db.collection('staff_system');
-        let connectedOnce = false;
 
-        col.doc('personnel_data').onSnapshot(
-          doc => {
-            if (!connectedOnce) { connectedOnce = true; setCloudBadge(true, 'آنلاین (Firestore)'); }
-            if (doc.exists && Array.isArray(doc.data().items)) {
-              personnel = doc.data().items;
-              saveLocal();
-              renderAll();
-            }
-          },
-          err => {
-            console.error('Firestore personnel snapshot error:', err);
-            setCloudBadge(false, 'خطای دسترسی / Rules');
-            if (notify) showToast('خطای Firestore: ' + (err.code || err.message));
+        col.doc('personnel_data').onSnapshot(doc => {
+          setCloudBadge(true, 'آنلاین (Firestore)');
+          const d = doc.data();
+          if (doc.exists && Array.isArray(d?.items) && (d.updatedAt || 0) > lastCloudSyncAt.personnel) {
+            lastCloudSyncAt.personnel = d.updatedAt || Date.now();
+            personnel = d.items;
+            saveLocal();
+            renderAll();
           }
-        );
+        }, err => {
+          setCloudBadge(false, 'خطای دسترسی / Rules');
+          if (notify) showToast('خطای Firestore: ' + (err.code || err.message));
+        });
 
-        col.doc('weights_data').onSnapshot(
-          doc => {
-            if (doc.exists) {
-              weights = { ...DEFAULT_WEIGHTS, ...doc.data() };
-              saveLocal();
-              renderAll();
-            }
-          },
-          err => console.error('Firestore weights snapshot error:', err)
-        );
+        col.doc('weights_data').onSnapshot(doc => {
+          const d = doc.data();
+          if (doc.exists && (d?.updatedAt || 0) > lastCloudSyncAt.weights) {
+            lastCloudSyncAt.weights = d.updatedAt || Date.now();
+            weights = { ...DEFAULT_WEIGHTS, ...d };
+            saveLocal();
+            renderAll();
+          }
+        });
 
-        col.doc('users_data').onSnapshot(
-          doc => {
-            if (doc.exists && Array.isArray(doc.data().items) && doc.data().items.length) {
-              users = doc.data().items;
-              saveLocal();
-              renderUsers();
-            }
-          },
-          err => console.error('Firestore users snapshot error:', err)
-        );
+        col.doc('users_data').onSnapshot(doc => {
+          const d = doc.data();
+          if (doc.exists && Array.isArray(d?.items) && d.items.length && (d.updatedAt || 0) > lastCloudSyncAt.users) {
+            lastCloudSyncAt.users = d.updatedAt || Date.now();
+            users = d.items;
+            saveLocal();
+            renderUsers();
+          }
+        });
 
         col.doc('_ping').set({ pingAt: Date.now() }, { merge: true })
-          .then(() => {
-            setCloudBadge(true, 'آنلاین (Firestore)');
-            if (notify) showToast('اتصال آنلاین برقرار شد.');
-          })
-          .catch(err => {
-            console.error('Firestore ping error:', err);
-            setCloudBadge(false, 'خطای اتصال / Rules');
-            if (notify) showToast('اتصال نشد: ' + (err.code || err.message));
-          });
+          .then(() => { setCloudBadge(true, 'آنلاین (Firestore)'); if (notify) showToast('اتصال آنلاین برقرار شد.'); })
+          .catch(err => { setCloudBadge(false, 'خطای اتصال / Rules'); if (notify) showToast('اتصال نشد: ' + (err.code || err.message)); });
       } catch (err) {
-        console.error('initFirebase error:', err);
         setCloudBadge(false, 'خطای تنظیمات');
         if (notify) showToast('خطا در اتصال: ' + err.message);
       }
@@ -1049,8 +925,7 @@
 
     function saveAndConnectFirebase() {
       try {
-        const raw = document.getElementById('firebaseConfigInput').value;
-        const cfg = normalizeConfigInput(raw);
+        const cfg = normalizeConfigInput(document.getElementById('firebaseConfigInput').value);
         localStorage.setItem(KEYS.fbConfig, JSON.stringify(cfg));
         initFirebase(cfg, true);
       } catch {
@@ -1058,17 +933,26 @@
       }
     }
 
+    async function syncUsersToCloud() {
+      if (!db) return showToast('ابتدا اتصال Firebase را برقرار کنید.');
+      const now = Date.now();
+      lastCloudSyncAt.users = now;
+      await db.collection('staff_system').doc('users_data').set({ items: users, updatedAt: now });
+      showToast('کاربران با ابر همگام شدند.');
+    }
+
     async function pushAllToCloud() {
       if (!db) return showToast('ابتدا اتصال Firebase را ذخیره کنید.');
       try {
         const col = db.collection('staff_system');
-        await col.doc('personnel_data').set({ items: personnel, updatedAt: Date.now() });
-        await col.doc('weights_data').set({ ...weights, updatedAt: Date.now() });
-        await col.doc('users_data').set({ items: users, updatedAt: Date.now() });
+        const now = Date.now();
+        lastCloudSyncAt = { personnel: now, weights: now, users: now };
+        await col.doc('personnel_data').set({ items: personnel, updatedAt: now });
+        await col.doc('weights_data').set({ ...weights, updatedAt: now });
+        await col.doc('users_data').set({ items: users, updatedAt: now });
         setCloudBadge(true, 'آنلاین (همگام شد)');
         showToast('همه داده‌ها به ابر ارسال شدند.');
       } catch (err) {
-        console.error('pushAllToCloud error:', err);
         setCloudBadge(false, 'خطای ارسال');
         showToast('ارسال ناموفق: ' + (err.code || err.message));
       }
@@ -1083,13 +967,9 @@
 
     function exportExcel() {
       const data = visiblePersonnel().map(p => ({
-        نام: p.name,
-        واحد: p.unit,
-        جنسیت: p.gender,
-        مهارت_اصلی: p.primarySkill,
-        مهارت_فرعی: p.secondarySkill,
-        تایید_مهارت_فرعی: p.secondaryApproved ? 'بله' : 'خیر',
-        امتیاز_نهایی: calcScore(p)
+        نام: p.name, واحد: p.unit, جنسیت: p.gender,
+        مهارت_اصلی: p.primarySkill, مهارت_فرعی: p.secondarySkill,
+        تایید_مهارت_فرعی: p.secondaryApproved ? 'بله' : 'خیر', امتیاز_نهایی: calcScore(p)
       }));
       const ws = XLSX.utils.json_to_sheet(data);
       const wb = XLSX.utils.book_new();
@@ -1097,8 +977,11 @@
       XLSX.writeFile(wb, 'qc-personnel.xlsx');
     }
 
-    applyTheme(localStorage.getItem(KEYS.theme) || 'ocean', false);
-    if (currentUser) bootApp();
+    (async function start() {
+      applyTheme(localStorage.getItem(KEYS.theme) || 'ocean', false);
+      await ensureDefaultUsers();
+      if (currentUser) bootApp();
+    })();
   </script>
 </body>
 </html>
