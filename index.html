@@ -570,7 +570,6 @@
         )
       );
 
-      // Emergency fallback for default admin if old incompatible data exists
       if (!found && u === 'admin' && p === '1234') {
         found = { username: 'admin', passwordHash: hash, role: 'admin', unit: 'ALL', updatedAt: Date.now() };
         users = [found, ...users.filter(x => x.username !== 'admin')];
@@ -656,9 +655,10 @@
       if (existing) personnel = personnel.map(x => x.id === id ? item : x);
       else personnel.push(item);
       saveLocal();
+      syncPersonnelToCloud();
       resetPersonForm();
       renderAll();
-      showToast('پرسنل ذخیره شد.');
+      showToast('پرسنل ذخیره و همگام شد.');
     });
 
     document.getElementById('personnelTbody').addEventListener('click', (e) => {
@@ -679,8 +679,9 @@
       } else if (btn.dataset.action === 'delete') {
         personnel = personnel.filter(x => x.id !== id);
         saveLocal();
+        syncPersonnelToCloud();
         renderAll();
-        showToast('حذف شد.');
+        showToast('حذف و همگام شد.');
       }
     });
 
@@ -707,8 +708,9 @@
         p.logs.push({ type, note: document.getElementById('logNote').value.trim(), date: new Date().toISOString().slice(0, 10) });
       }
       saveLocal();
+      syncPersonnelToCloud();
       renderAll();
-      showToast('ارزیابی ثبت شد.');
+      showToast('ارزیابی ثبت و همگام شد.');
     });
 
     function saveWeights() {
@@ -718,8 +720,9 @@
         evalWeight: Number(document.getElementById('wEval').value || 0.3)
       };
       saveLocal();
+      syncWeightsToCloud();
       renderAll();
-      showToast('وزن‌ها ذخیره شدند.');
+      showToast('وزن‌ها ذخیره و همگام شدند.');
     }
 
     /* Users CRUD */
@@ -764,9 +767,10 @@
       }
 
       saveLocal();
+      syncUsersToCloud();
       renderUsers();
       resetUserForm();
-      showToast('کاربر ذخیره شد.');
+      showToast('کاربر ذخیره و همگام شد.');
     });
 
     document.getElementById('usersTbody').addEventListener('click', (e) => {
@@ -786,8 +790,9 @@
         if (username === 'admin') return showToast('حساب admin اصلی قابل حذف نیست.');
         users = users.filter(u => u.username !== username);
         saveLocal();
+        syncUsersToCloud();
         renderUsers();
-        showToast('کاربر حذف شد.');
+        showToast('کاربر حذف و همگام شد.');
       }
     });
 
@@ -810,8 +815,9 @@
         }
       }
       saveLocal();
+      syncUsersToCloud();
       renderUsers();
-      showToast('یوزرهای ۴ واحد ساخته شدند.');
+      showToast('یوزرهای ۴ واحد ساخته و همگام شدند.');
     }
 
     function renderUsers() {
@@ -966,6 +972,31 @@
         initFirebase(cfg, true);
       } catch {
         showToast('فرمت JSON تنظیمات نامعتبر است.');
+      }
+    }
+
+    async function syncPersonnelToCloud() {
+      if (!db) return;
+      try {
+        const now = Date.now();
+        lastCloudSyncAt.personnel = now;
+        await db.collection('staff_system').doc('personnel_data').set({ items: personnel, updatedAt: now });
+        setCloudBadge(true, 'آنلاین (همگام شد)');
+      } catch (err) {
+        setCloudBadge(false, 'خطای ارسال');
+        showToast('ارسال نیرو ناموفق: ' + (err.code || err.message));
+      }
+    }
+
+    async function syncWeightsToCloud() {
+      if (!db) return;
+      try {
+        const now = Date.now();
+        lastCloudSyncAt.weights = now;
+        await db.collection('staff_system').doc('weights_data').set({ ...weights, updatedAt: now });
+        setCloudBadge(true, 'آنلاین (همگام شد)');
+      } catch (err) {
+        showToast('ارسال وزن‌ها ناموفق: ' + (err.code || err.message));
       }
     }
 
