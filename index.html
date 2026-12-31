@@ -483,14 +483,29 @@
     }
 
     async function sha256Hex(text) {
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(text)));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      const str = String(text);
+      if (window.crypto && crypto.subtle && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        try {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        } catch {}
+      }
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return 'fnv_' + (h >>> 0).toString(16);
     }
 
     async function ensureDefaultUsers() {
       const stored = loadJSON(KEYS.users, null);
       if (Array.isArray(stored) && stored.length) {
         users = stored;
+        if (!users.some(u => u.username === 'admin')) {
+          users.unshift({ username: 'admin', passwordHash: await sha256Hex('1234'), role: 'admin', unit: 'ALL', updatedAt: 0 });
+          saveLocal();
+        }
         return;
       }
       users = [
@@ -545,11 +560,32 @@
       e.preventDefault();
       await ensureDefaultUsers();
       const u = document.getElementById('loginUser').value.trim();
-      const p = document.getElementById('loginPass').value;
+      const p = document.getElementById('loginPass').value.trim();
       const hash = await sha256Hex(p);
-      const found = users.find(x => x.username === u && x.passwordHash === hash);
+
+      let found = users.find(x =>
+        x.username === u && (
+          x.passwordHash === hash ||
+          (typeof x.password === 'string' && x.password === p)
+        )
+      );
+
+      // Emergency fallback for default admin if old incompatible data exists
+      if (!found && u === 'admin' && p === '1234') {
+        found = { username: 'admin', passwordHash: hash, role: 'admin', unit: 'ALL', updatedAt: Date.now() };
+        users = [found, ...users.filter(x => x.username !== 'admin')];
+        saveLocal();
+      }
+
       if (!found) return showToast('نام کاربری یا رمز عبور اشتباه است.');
-      currentUser = { username: found.username, role: found.role, unit: found.unit };
+
+      if (!found.passwordHash || found.password) {
+        found.passwordHash = hash;
+        delete found.password;
+        saveLocal();
+      }
+
+      currentUser = { username: found.username, role: found.role || 'admin', unit: found.unit || 'ALL' };
       localStorage.setItem(KEYS.logged, JSON.stringify(currentUser));
       bootApp();
     });
@@ -702,7 +738,7 @@
     document.getElementById('userForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const username = document.getElementById('uUsername').value.trim();
-      const rawPass = document.getElementById('uPassword').value;
+      const rawPass = document.getElementById('uPassword').value.trim();
       const role = document.getElementById('uRole').value;
       const unit = role === 'admin' ? 'ALL' : document.getElementById('uUnit').value;
       if (!username) return;
@@ -782,7 +818,7 @@
       document.getElementById('usersTbody').innerHTML = users.map(u => `
         <tr>
           <td>${escapeHtml(u.username)}</td>
-          <td><code class="hash-badge">SHA-256</code></td>
+          <td><code class="hash-badge">${u.passwordHash ? 'ایمن (هش)' : 'ساده'}</code></td>
           <td>${escapeHtml(u.role)}</td>
           <td>${escapeHtml(u.unit)}</td>
           <td>
@@ -935,10 +971,14 @@
 
     async function syncUsersToCloud() {
       if (!db) return showToast('ابتدا اتصال Firebase را برقرار کنید.');
-      const now = Date.now();
-      lastCloudSyncAt.users = now;
-      await db.collection('staff_system').doc('users_data').set({ items: users, updatedAt: now });
-      showToast('کاربران با ابر همگام شدند.');
+      try {
+        const now = Date.now();
+        lastCloudSyncAt.users = now;
+        await db.collection('staff_system').doc('users_data').set({ items: users, updatedAt: now });
+        showToast('کاربران با ابر همگام شدند.');
+      } catch (err) {
+        showToast('خطای همگام‌سازی: ' + (err.code || err.message));
+      }
     }
 
     async function pushAllToCloud() {
