@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl" data-theme="ocean">
+<html lang="fa" dir="rtl" data-theme="sky">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,107 +10,111 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
     :root,
-    [data-theme="ocean"] {
-      --bg: #070d19;
-      --bg-grad: radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.16), transparent 36%),
-                 radial-gradient(circle at 88% 18%, rgba(14, 165, 233, 0.11), transparent 40%),
-                 #070d19;
-      --panel: #0d1626;
-      --card: rgba(19, 32, 54, 0.9);
-      --card-hover: rgba(25, 42, 70, 0.97);
-      --border: rgba(148, 163, 184, 0.18);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #38bdf8;
-      --primary-dark: #0284c7;
-      --accent-glow: rgba(56, 189, 248, 0.25);
-      --success: #22c55e;
-      --danger: #ef4444;
-      --warning: #f59e0b;
-      --overlay-bg: rgba(2, 6, 23, 0.68);
-      --topbar-bg: rgba(7, 13, 25, 0.8);
-      --shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
-      --chart-bar: #38bdf8;
-      --chart-d1: #0284c7;
-      --chart-d2: #f59e0b;
-      --sidebar-w: 270px;
-    }
-
-    [data-theme="emerald"] {
-      --bg: #05110e;
-      --bg-grad: radial-gradient(circle at 15% 10%, rgba(52, 211, 153, 0.16), transparent 38%),
-                 radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.11), transparent 42%),
-                 #05110e;
-      --panel: #091a16;
-      --card: rgba(15, 39, 33, 0.92);
-      --card-hover: rgba(20, 52, 44, 0.98);
-      --border: rgba(110, 231, 183, 0.18);
-      --text: #ecfdf5;
-      --muted: #86efac;
-      --primary: #34d399;
-      --primary-dark: #059669;
-      --accent-glow: rgba(52, 211, 153, 0.24);
-      --success: #4ade80;
-      --danger: #f87171;
-      --warning: #fbbf24;
-      --overlay-bg: rgba(3, 12, 9, 0.74);
-      --topbar-bg: rgba(5, 17, 14, 0.82);
-      --shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
-      --chart-bar: #34d399;
-      --chart-d1: #059669;
-      --chart-d2: #fbbf24;
-      --sidebar-w: 270px;
-    }
-
-    [data-theme="amber"] {
-      --bg: #120c08;
-      --bg-grad: radial-gradient(circle at 12% 10%, rgba(251, 146, 60, 0.18), transparent 36%),
-                 radial-gradient(circle at 90% 16%, rgba(245, 158, 11, 0.12), transparent 40%),
-                 #120c08;
-      --panel: #1a120d;
-      --card: rgba(36, 26, 19, 0.93);
-      --card-hover: rgba(48, 35, 25, 0.98);
-      --border: rgba(253, 186, 116, 0.2);
-      --text: #fff7ed;
-      --muted: #d6b89c;
-      --primary: #fb923c;
-      --primary-dark: #ea580c;
-      --accent-glow: rgba(251, 146, 60, 0.25);
-      --success: #22c55e;
-      --danger: #ef4444;
-      --warning: #facc15;
-      --overlay-bg: rgba(15, 10, 6, 0.74);
-      --topbar-bg: rgba(18, 12, 8, 0.84);
-      --shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
-      --chart-bar: #fb923c;
-      --chart-d1: #ea580c;
-      --chart-d2: #38bdf8;
-      --sidebar-w: 270px;
-    }
-
-    [data-theme="light"] {
-      --bg: #eef2f7;
-      --bg-grad: radial-gradient(circle at 12% 6%, rgba(2, 132, 199, 0.11), transparent 38%),
-                 radial-gradient(circle at 90% 14%, rgba(14, 165, 233, 0.08), transparent 42%),
-                 #eef2f7;
+    [data-theme="sky"] {
+      --bg: #f4f7fb;
+      --bg-grad: radial-gradient(circle at 10% 6%, rgba(2, 132, 199, 0.10), transparent 36%),
+                 radial-gradient(circle at 90% 14%, rgba(14, 165, 233, 0.08), transparent 40%),
+                 #f4f7fb;
       --panel: #ffffff;
-      --card: rgba(255, 255, 255, 0.96);
-      --card-hover: #ffffff;
-      --border: rgba(15, 23, 42, 0.12);
+      --card: #ffffff;
+      --card-hover: #fcfdff;
+      --border: #dbe3ee;
       --text: #0f172a;
-      --muted: #475569;
+      --muted: #64748b;
       --primary: #0284c7;
       --primary-dark: #0369a1;
+      --accent-soft: #e0f2fe;
       --accent-glow: rgba(2, 132, 199, 0.16);
       --success: #16a34a;
       --danger: #dc2626;
       --warning: #d97706;
-      --overlay-bg: rgba(15, 23, 42, 0.36);
-      --topbar-bg: rgba(238, 242, 247, 0.86);
-      --shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+      --overlay-bg: rgba(15, 23, 42, 0.28);
+      --topbar-bg: rgba(255, 255, 255, 0.88);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
       --chart-bar: #0284c7;
-      --chart-d1: #0f172a;
-      --chart-d2: #d97706;
+      --chart-d1: #0369a1;
+      --chart-d2: #38bdf8;
+      --sidebar-w: 270px;
+    }
+
+    [data-theme="emerald"] {
+      --bg: #f3faf7;
+      --bg-grad: radial-gradient(circle at 12% 8%, rgba(5, 150, 105, 0.10), transparent 38%),
+                 radial-gradient(circle at 90% 16%, rgba(16, 185, 129, 0.08), transparent 42%),
+                 #f3faf7;
+      --panel: #ffffff;
+      --card: #ffffff;
+      --card-hover: #f9fdfb;
+      --border: #d1e7dd;
+      --text: #0f2922;
+      --muted: #52796f;
+      --primary: #059669;
+      --primary-dark: #047857;
+      --accent-soft: #d1fae5;
+      --accent-glow: rgba(5, 150, 105, 0.16);
+      --success: #15803d;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --overlay-bg: rgba(15, 41, 34, 0.28);
+      --topbar-bg: rgba(255, 255, 255, 0.88);
+      --shadow: 0 8px 24px rgba(15, 41, 34, 0.06);
+      --chart-bar: #059669;
+      --chart-d1: #047857;
+      --chart-d2: #34d399;
+      --sidebar-w: 270px;
+    }
+
+    [data-theme="amber"] {
+      --bg: #fbf8f4;
+      --bg-grad: radial-gradient(circle at 12% 8%, rgba(217, 119, 6, 0.10), transparent 38%),
+                 radial-gradient(circle at 90% 16%, rgba(245, 158, 11, 0.08), transparent 42%),
+                 #fbf8f4;
+      --panel: #ffffff;
+      --card: #ffffff;
+      --card-hover: #fffdfb;
+      --border: #eadfce;
+      --text: #271b10;
+      --muted: #786452;
+      --primary: #d97706;
+      --primary-dark: #b45309;
+      --accent-soft: #fef3c7;
+      --accent-glow: rgba(217, 119, 6, 0.16);
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #b45309;
+      --overlay-bg: rgba(39, 27, 16, 0.28);
+      --topbar-bg: rgba(255, 255, 255, 0.88);
+      --shadow: 0 8px 24px rgba(39, 27, 16, 0.06);
+      --chart-bar: #d97706;
+      --chart-d1: #b45309;
+      --chart-d2: #fbbf24;
+      --sidebar-w: 270px;
+    }
+
+    [data-theme="indigo"] {
+      --bg: #f5f6fc;
+      --bg-grad: radial-gradient(circle at 12% 8%, rgba(79, 70, 229, 0.10), transparent 38%),
+                 radial-gradient(circle at 90% 16%, rgba(99, 102, 241, 0.08), transparent 42%),
+                 #f5f6fc;
+      --panel: #ffffff;
+      --card: #ffffff;
+      --card-hover: #fcfcff;
+      --border: #dde2f4;
+      --text: #171936;
+      --muted: #5c6284;
+      --primary: #4f46e5;
+      --primary-dark: #4338ca;
+      --accent-soft: #e0e7ff;
+      --accent-glow: rgba(79, 70, 229, 0.16);
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --overlay-bg: rgba(23, 25, 54, 0.28);
+      --topbar-bg: rgba(255, 255, 255, 0.88);
+      --shadow: 0 8px 24px rgba(23, 25, 54, 0.06);
+      --chart-bar: #4f46e5;
+      --chart-d1: #4338ca;
+      --chart-d2: #818cf8;
       --sidebar-w: 270px;
     }
 
@@ -129,8 +133,7 @@
     .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
     .login-card {
       width: 100%; max-width: 400px; background: var(--card); border: 1px solid var(--border);
-      border-radius: 20px; padding: 26px; box-shadow: var(--shadow), 0 0 0 1px var(--accent-glow);
-      backdrop-filter: blur(12px);
+      border-radius: 20px; padding: 26px; box-shadow: var(--shadow);
     }
     .login-card h1 { margin: 0 0 6px; font-size: 1.3rem; }
     .login-card p { margin: 0 0 18px; color: var(--muted); font-size: .9rem; }
@@ -149,7 +152,9 @@
       border: 1px solid transparent; border-radius: 12px; padding: 10px 13px; cursor: pointer;
       font-size: .92rem; transition: all .18s ease;
     }
-    .nav-btn:hover, .nav-btn.active { background: var(--card); border-color: var(--primary); color: var(--primary); box-shadow: 0 0 0 3px var(--accent-glow); }
+    .nav-btn:hover, .nav-btn.active {
+      background: var(--accent-soft); border-color: var(--primary); color: var(--primary-dark); font-weight: 600;
+    }
     .sidebar-overlay { display: none; position: fixed; inset: 0; background: var(--overlay-bg); z-index: 990; backdrop-filter: blur(2px); }
     .sidebar-overlay.is-open { display: block; }
 
@@ -163,22 +168,22 @@
     .topbar-left { display: flex; align-items: center; gap: 10px; }
     .hamburger-btn {
       width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--card); color: var(--text); font-size: 1.25rem; cursor: pointer; display: grid; place-items: center;
+      background: var(--panel); color: var(--text); font-size: 1.25rem; cursor: pointer; display: grid; place-items: center;
     }
-    .hamburger-btn:hover { border-color: var(--primary); }
+    .hamburger-btn:hover { border-color: var(--primary); color: var(--primary); }
     .theme-chip { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 11px; border: 1px solid var(--border); background: var(--panel); }
-    .theme-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 10px var(--primary); }
+    .theme-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--primary); }
     .theme-select { border: none; background: transparent; color: var(--text); font-size: .84rem; cursor: pointer; outline: none; }
     .status-pill { padding: 5px 11px; border-radius: 999px; font-size: .8rem; border: 1px solid var(--border); background: var(--panel); }
-    .status-online { color: var(--success); border-color: var(--success); }
-    .status-offline { color: var(--warning); border-color: var(--warning); }
+    .status-online { color: var(--success); border-color: #86efac; background: #f0fdf4; }
+    .status-offline { color: var(--warning); border-color: #fde68a; background: #fffbeb; }
 
     .content { padding: 20px; max-width: 1340px; margin: 0 auto; }
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 14px; margin-bottom: 18px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 18px; }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-      padding: 18px; margin-bottom: 16px; box-shadow: var(--shadow); transition: transform .18s ease, background .18s ease;
+      padding: 18px; margin-bottom: 16px; box-shadow: var(--shadow); transition: background .18s ease;
     }
     .card:hover { background: var(--card-hover); }
     .kpi-num { font-size: 1.85rem; font-weight: 700; color: var(--primary); margin-top: 4px; }
@@ -186,7 +191,7 @@
     .field label { display: block; font-size: .84rem; color: var(--muted); margin-bottom: 5px; }
     .field input, .field select, .field textarea {
       width: 100%; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border);
-      background: var(--panel); color: var(--text); outline: none;
+      background: var(--bg); color: var(--text); outline: none;
     }
     .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--accent-glow); }
     .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
@@ -196,14 +201,14 @@
     }
     .btn:hover { opacity: .94; }
     .btn-ghost { background: var(--panel); border: 1px solid var(--border); color: var(--text); }
-    .btn-success { background: linear-gradient(135deg, #15803d, #22c55e); }
-    .btn-danger { background: linear-gradient(135deg, #b91c1c, #ef4444); }
+    .btn-success { background: linear-gradient(135deg, #15803d, #16a34a); }
+    .btn-danger { background: linear-gradient(135deg, #b91c1c, #dc2626); }
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: .88rem; }
     th, td { border-bottom: 1px solid var(--border); padding: 10px 11px; text-align: right; white-space: nowrap; }
-    th { color: var(--muted); font-weight: 600; }
-    code.hash-badge { background: var(--panel); border: 1px solid var(--border); padding: 2px 7px; border-radius: 7px; font-family: monospace; font-size: .78rem; }
+    th { color: var(--muted); font-weight: 600; background: var(--bg); }
+    code.hash-badge { background: var(--accent-soft); color: var(--primary-dark); border: 1px solid var(--border); padding: 2px 7px; border-radius: 7px; font-family: monospace; font-size: .78rem; }
 
     .toast {
       position: fixed; bottom: 18px; left: 18px; background: var(--panel);
@@ -270,10 +275,10 @@
           <div class="theme-chip">
             <span class="theme-dot"></span>
             <select id="themeSelect" class="theme-select" aria-label="انتخاب تم" onchange="applyTheme(this.value)">
-              <option value="ocean">آبی صنعتی</option>
-              <option value="emerald">زمردی مهندسی</option>
-              <option value="amber">مسی کارگاهی</option>
-              <option value="light">روشن اداری</option>
+              <option value="sky">سفید + آبی آسمانی</option>
+              <option value="emerald">سفید + سبز نعنایی</option>
+              <option value="amber">سفید + کهربایی گرم</option>
+              <option value="indigo">سفید + نیلی اداری</option>
             </select>
           </div>
           <span id="cloudStatus" class="status-pill status-offline">آفلاین (محلی)</span>
@@ -430,14 +435,14 @@
   <div id="toast" class="toast hidden"></div>
 
   <script>
-    const THEMES = ['ocean', 'emerald', 'amber', 'light'];
+    const THEMES = ['sky', 'emerald', 'amber', 'indigo'];
     const KEYS = {
       users: 'qc_users_v3',
       logged: 'qc_logged_v3',
       personnel: 'qc_personnel_v3',
       weights: 'qc_weights_v3',
       fbConfig: 'qc_fb_config_v2',
-      theme: 'qc_theme_v1'
+      theme: 'qc_theme_light_v1'
     };
 
     const EMBEDDED_FIREBASE_CONFIG = {
@@ -458,6 +463,8 @@
     let weights = loadJSON(KEYS.weights, DEFAULT_WEIGHTS);
     let editingUsername = null;
     let lastCloudSyncAt = { personnel: 0, weights: 0, users: 0 };
+    let syncTimer = null;
+    let weightsTimer = null;
     let db = null;
     let fbApp = null;
     let unitChartInstance = null;
@@ -523,7 +530,7 @@
     }
 
     function applyTheme(themeName, persist = true) {
-      const safeTheme = THEMES.includes(themeName) ? themeName : 'ocean';
+      const safeTheme = THEMES.includes(themeName) ? themeName : 'sky';
       document.documentElement.setAttribute('data-theme', safeTheme);
       const select = document.getElementById('themeSelect');
       if (select) select.value = safeTheme;
@@ -596,7 +603,7 @@
     }
 
     function bootApp() {
-      applyTheme(localStorage.getItem(KEYS.theme) || 'ocean', false);
+      applyTheme(localStorage.getItem(KEYS.theme) || 'sky', false);
       document.getElementById('loginView').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
       document.getElementById('currentUserLabel').textContent = currentUser.username;
@@ -655,10 +662,10 @@
       if (existing) personnel = personnel.map(x => x.id === id ? item : x);
       else personnel.push(item);
       saveLocal();
-      syncPersonnelToCloud();
+      queuePersonnelSync();
       resetPersonForm();
       renderAll();
-      showToast('پرسنل ذخیره و همگام شد.');
+      showToast('پرسنل ذخیره شد و در صف همگام‌سازی قرار گرفت.');
     });
 
     document.getElementById('personnelTbody').addEventListener('click', (e) => {
@@ -679,9 +686,9 @@
       } else if (btn.dataset.action === 'delete') {
         personnel = personnel.filter(x => x.id !== id);
         saveLocal();
-        syncPersonnelToCloud();
+        queuePersonnelSync();
         renderAll();
-        showToast('حذف و همگام شد.');
+        showToast('حذف شد و در صف همگام‌سازی قرار گرفت.');
       }
     });
 
@@ -708,9 +715,9 @@
         p.logs.push({ type, note: document.getElementById('logNote').value.trim(), date: new Date().toISOString().slice(0, 10) });
       }
       saveLocal();
-      syncPersonnelToCloud();
+      queuePersonnelSync();
       renderAll();
-      showToast('ارزیابی ثبت و همگام شد.');
+      showToast('ارزیابی ثبت شد و همگام می‌شود.');
     });
 
     function saveWeights() {
@@ -720,7 +727,7 @@
         evalWeight: Number(document.getElementById('wEval').value || 0.3)
       };
       saveLocal();
-      syncWeightsToCloud();
+      queueWeightsSync();
       renderAll();
       showToast('وزن‌ها ذخیره و همگام شدند.');
     }
@@ -875,9 +882,9 @@
       const femaleCount = rows.filter(r => r.gender === 'زن').length;
 
       const styles = getComputedStyle(document.documentElement);
-      const barColor = styles.getPropertyValue('--chart-bar').trim() || '#38bdf8';
-      const d1 = styles.getPropertyValue('--chart-d1').trim() || '#0284c7';
-      const d2 = styles.getPropertyValue('--chart-d2').trim() || '#f59e0b';
+      const barColor = styles.getPropertyValue('--chart-bar').trim() || '#0284c7';
+      const d1 = styles.getPropertyValue('--chart-d1').trim() || '#0369a1';
+      const d2 = styles.getPropertyValue('--chart-d2').trim() || '#38bdf8';
 
       unitChartInstance?.destroy();
       genderChartInstance?.destroy();
@@ -923,23 +930,28 @@
         const col = db.collection('staff_system');
 
         col.doc('personnel_data').onSnapshot(doc => {
+          if (doc.metadata.hasPendingWrites) return;
           setCloudBadge(true, 'آنلاین (Firestore)');
           const d = doc.data();
-          if (doc.exists && Array.isArray(d?.items) && (d.updatedAt || 0) > lastCloudSyncAt.personnel) {
-            lastCloudSyncAt.personnel = d.updatedAt || Date.now();
-            personnel = d.items;
-            saveLocal();
-            renderAll();
+          if (doc.exists && Array.isArray(d?.items)) {
+            const remoteTs = Number(d.updatedAt || 0);
+            if (remoteTs >= lastCloudSyncAt.personnel) {
+              lastCloudSyncAt.personnel = remoteTs;
+              personnel = d.items;
+              saveLocal();
+              renderAll();
+            }
           }
         }, err => {
           setCloudBadge(false, 'خطای دسترسی / Rules');
-          if (notify) showToast('خطای Firestore: ' + (err.code || err.message));
+          if (notify) showToast('خواندن از ابر خطا داد: ' + (err.code || err.message));
         });
 
         col.doc('weights_data').onSnapshot(doc => {
+          if (doc.metadata.hasPendingWrites) return;
           const d = doc.data();
-          if (doc.exists && (d?.updatedAt || 0) > lastCloudSyncAt.weights) {
-            lastCloudSyncAt.weights = d.updatedAt || Date.now();
+          if (doc.exists && Number(d?.updatedAt || 0) >= lastCloudSyncAt.weights) {
+            lastCloudSyncAt.weights = Number(d.updatedAt || Date.now());
             weights = { ...DEFAULT_WEIGHTS, ...d };
             saveLocal();
             renderAll();
@@ -947,9 +959,10 @@
         });
 
         col.doc('users_data').onSnapshot(doc => {
+          if (doc.metadata.hasPendingWrites) return;
           const d = doc.data();
-          if (doc.exists && Array.isArray(d?.items) && d.items.length && (d.updatedAt || 0) > lastCloudSyncAt.users) {
-            lastCloudSyncAt.users = d.updatedAt || Date.now();
+          if (doc.exists && Array.isArray(d?.items) && d.items.length && Number(d?.updatedAt || 0) >= lastCloudSyncAt.users) {
+            lastCloudSyncAt.users = Number(d.updatedAt || Date.now());
             users = d.items;
             saveLocal();
             renderUsers();
@@ -975,29 +988,39 @@
       }
     }
 
-    async function syncPersonnelToCloud() {
-      if (!db) return;
-      try {
-        const now = Date.now();
-        lastCloudSyncAt.personnel = now;
-        await db.collection('staff_system').doc('personnel_data').set({ items: personnel, updatedAt: now });
-        setCloudBadge(true, 'آنلاین (همگام شد)');
-      } catch (err) {
-        setCloudBadge(false, 'خطای ارسال');
-        showToast('ارسال نیرو ناموفق: ' + (err.code || err.message));
-      }
+    function queuePersonnelSync() {
+      clearTimeout(syncTimer);
+      setCloudBadge(true, 'در حال ارسال...');
+      syncTimer = setTimeout(async () => {
+        if (!db) {
+          setCloudBadge(false, 'آفلاین (در صف)');
+          return;
+        }
+        try {
+          const now = Date.now();
+          lastCloudSyncAt.personnel = now;
+          await db.collection('staff_system').doc('personnel_data').set({ items: personnel, updatedAt: now });
+          setCloudBadge(true, 'همگام شد ✓');
+        } catch (err) {
+          setCloudBadge(false, 'خطای ارسال');
+          showToast('ارسال خودکار نشد: ' + (err.code || err.message));
+        }
+      }, 350);
     }
 
-    async function syncWeightsToCloud() {
-      if (!db) return;
-      try {
-        const now = Date.now();
-        lastCloudSyncAt.weights = now;
-        await db.collection('staff_system').doc('weights_data').set({ ...weights, updatedAt: now });
-        setCloudBadge(true, 'آنلاین (همگام شد)');
-      } catch (err) {
-        showToast('ارسال وزن‌ها ناموفق: ' + (err.code || err.message));
-      }
+    function queueWeightsSync() {
+      clearTimeout(weightsTimer);
+      weightsTimer = setTimeout(async () => {
+        if (!db) return;
+        try {
+          const now = Date.now();
+          lastCloudSyncAt.weights = now;
+          await db.collection('staff_system').doc('weights_data').set({ ...weights, updatedAt: now });
+          setCloudBadge(true, 'همگام شد ✓');
+        } catch (err) {
+          showToast('ارسال وزن‌ها ناموفق: ' + (err.code || err.message));
+        }
+      }, 350);
     }
 
     async function syncUsersToCloud() {
@@ -1049,7 +1072,7 @@
     }
 
     (async function start() {
-      applyTheme(localStorage.getItem(KEYS.theme) || 'ocean', false);
+      applyTheme(localStorage.getItem(KEYS.theme) || 'sky', false);
       await ensureDefaultUsers();
       if (currentUser) bootApp();
     })();
